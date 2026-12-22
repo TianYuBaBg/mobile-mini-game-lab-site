@@ -270,6 +270,31 @@
     opacity: 0.95;
   }
 
+  /* 新墨影首次登场轻提示（位于顶部 HUD 下方，不遮挡连斩/一息条与大横幅） */
+  .enemy-tip {
+    position: absolute;
+    top: calc(138px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: rgba(8, 16, 24, 0.72);
+    border: 1px solid rgba(168, 212, 224, 0.28);
+    color: #dceff5;
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    z-index: 11;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+  .enemy-tip.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
   /* 中央横幅提示（阶段提升 / 墨潮来袭） */
   .banner-toast {
     position: absolute;
@@ -619,6 +644,8 @@
           <div class="yixi-bar-fill" id="hud-yixi-bar"></div>
         </div>
       </div>
+
+      <div class="enemy-tip" id="enemy-tip"></div>
 
       <div class="yixi-bottom-line" id="yixi-bottom-line"></div>
     </div>
@@ -1127,6 +1154,7 @@
   const yixiHud = document.getElementById('yixi-hud');
   const hudYixiBar = document.getElementById('hud-yixi-bar');
   const yixiBottomLine = document.getElementById('yixi-bottom-line');
+  const enemyTipEl = document.getElementById('enemy-tip');
 
   const bannerToast = document.getElementById('banner-toast');
   const bannerMain = document.getElementById('banner-main');
@@ -1299,6 +1327,11 @@
     lampShield: 0,
     comboBounce: 0,
     bannerTimer: 0,
+    tipTimer: 0,
+    tipQueue: [],
+    seenEnemyTypes: new Set(),
+    milestone90: false,
+    milestone150: false,
     dyingTimer: 0,
     overCountTimer: 0,
     isNewRecord: false,
@@ -1356,6 +1389,11 @@
     state.lampShield = 0;
     state.comboBounce = 0;
     state.bannerTimer = 0;
+    state.tipTimer = 0;
+    state.tipQueue.length = 0;
+    state.seenEnemyTypes.clear();
+    state.milestone90 = false;
+    state.milestone150 = false;
     state.dyingTimer = 0;
     state.overCountTimer = 0;
     state.isNewRecord = false;
@@ -1383,7 +1421,23 @@
     state.strokeLastKillPos = null;
 
     bannerToast.classList.remove('show');
+    enemyTipEl.classList.remove('show');
     updateHUD();
+  }
+
+  const ENEMY_FIRST_TIPS = {
+    swift: '疾影 · 快而脆，一刀带走',
+    armor: '厚甲 · 要连划两势破甲',
+    split: '散墨 · 斩开还会裂成两只小墨',
+    gold:  '金影 · 横穿战场，限时高分',
+    boss:  '墨将 · 八血精英，连斩破甲'
+  };
+
+  function queueEnemyTip(type) {
+    const text = ENEMY_FIRST_TIPS[type];
+    if (!text || state.seenEnemyTypes.has(type)) return;
+    state.seenEnemyTypes.add(type);
+    state.tipQueue.push(text);
   }
 
   function showBanner(main, sub = '', duration = 1.35) {
@@ -1460,9 +1514,15 @@
     if (state.floats.length >= MAX_FLOATS) {
       state.floats.shift();
     }
+    let fx = Math.max(40, Math.min(W - 40, x));
+    let fy = Math.max(110, Math.min(H - 64, y));
+    // 避开右上角暂停按钮区域，保持在击杀点附近不遮挡按钮
+    if (fy < 148 && fx > W - 110) {
+      fx = Math.max(40, W - 110);
+    }
     state.floats.push({
-      x: Math.max(36, Math.min(W - 36, x)),
-      y: Math.max(60, Math.min(H - 60, y)),
+      x: fx,
+      y: fy,
       text,
       color,
       size,
@@ -1490,7 +1550,14 @@
   }
 
   function spawnEnemy(type, customPos = null) {
-    const speedScale = Math.min(1.6, 1 + state.elapsed * 0.0042);
+    let speedScale;
+    if (state.elapsed < 90) {
+      speedScale = Math.min(1.6, 1 + state.elapsed * 0.0042);
+    } else if (state.elapsed < 150) {
+      speedScale = Math.min(1.75, 1.378 + (state.elapsed - 90) * 0.0062);
+    } else {
+      speedScale = Math.min(1.85, 1.75 + (state.elapsed - 150) * 0.004);
+    }
     let x, y;
 
     if (customPos) {
@@ -1568,6 +1635,7 @@
     };
 
     state.enemies.push(enemy);
+    queueEnemyTip(type);
     return enemy;
   }
 
@@ -1879,6 +1947,18 @@
       if (state.bannerTimer <= 0) bannerToast.classList.remove('show');
     }
 
+    // 独立的新墨影首次登场轻提示队列
+    if (state.tipTimer > 0) {
+      state.tipTimer -= dt;
+      if (state.tipTimer <= 0) {
+        enemyTipEl.classList.remove('show');
+      }
+    } else if (state.tipQueue.length > 0) {
+      enemyTipEl.textContent = state.tipQueue.shift();
+      enemyTipEl.classList.add('show');
+      state.tipTimer = 1.55;
+    }
+
     for (let i = state.trail.length - 1; i >= 0; i--) {
       state.trail[i].life -= dt;
       if (state.trail[i].life <= 0) state.trail.splice(i, 1);
@@ -2018,7 +2098,8 @@
     let target = null;
     let bestD = Infinity;
     for (const e of state.enemies) {
-      if (e.type === 'boss' || e.warnTimer > 0) continue;
+      // 自动刀气只打普通墨影，不打墨将，也不自动收掉金影
+      if (e.type === 'boss' || e.type === 'gold' || e.warnTimer > 0) continue;
       const d = Math.hypot(e.x - lampX, e.y - lampY);
       if (d < bestD) {
         bestD = d;
@@ -2036,6 +2117,19 @@
   }
 
   function updateSpawners(dt) {
+    // 后期压力里程碑（90s 与 150s，前 90s 节奏保持不变）
+    if (!state.milestone90 && state.elapsed >= 90) {
+      state.milestone90 = true;
+      showBanner('夜更深 · 墨更急', '墨影渐疾 · 墨潮汹涌', 1.5);
+    }
+    if (!state.milestone150 && state.elapsed >= 150) {
+      state.milestone150 = true;
+      showBanner('夜更深 · 墨影如织', '群墨压境 · 守灯莫懈', 1.5);
+    }
+
+    const maxNormal = state.elapsed >= 150 ? 32 : 28;
+    const minInterval = state.elapsed >= 150 ? 0.29 : (state.elapsed >= 90 ? 0.32 : 0.36);
+
     // 开局第 1 秒，先来一只慢悠悠的小墨
     if (!state.firstSpawned) {
       state.spawnTimer -= dt;
@@ -2047,24 +2141,29 @@
       return;
     }
 
-    // 墨潮调度 (20s 起每 25–30s)
+    // 墨潮调度 (前 90s: 8–10 只 / 25–30s；90s 后: 10–12 只 / 22–27s)
     if (!state.tideActive) {
       state.tideTimer -= dt;
       if (state.tideTimer <= 0) {
         state.tideActive = true;
-        state.tideRemaining = 8 + Math.floor(Math.random() * 3);
+        state.tideRemaining = state.elapsed >= 90
+          ? 10 + Math.floor(Math.random() * 3)
+          : 8 + Math.floor(Math.random() * 3);
         state.tideSubTimer = 0.35;
-        state.tideTimer = 25 + Math.random() * 5;
+        state.tideTimer = state.elapsed >= 90
+          ? 22 + Math.random() * 5
+          : 25 + Math.random() * 5;
         showBanner('墨潮来袭', '连斩良机', 1.3);
       }
     } else {
       state.tideSubTimer -= dt;
       if (state.tideSubTimer <= 0 && state.tideRemaining > 0) {
         state.tideSubTimer = 0.11;
-        const frac = (state.tideRemaining - 0.5) / 9;
+        const totalWave = state.elapsed >= 90 ? 11 : 9;
+        const frac = Math.max(0, Math.min(1, (state.tideRemaining - 0.5) / totalWave));
         const tx = W * (0.12 + frac * 0.76);
         const type = (state.elapsed > 40 && Math.random() < 0.28) ? 'swift' : 'small';
-        if (countNormalEnemies() < 28) {
+        if (countNormalEnemies() < maxNormal) {
           spawnEnemy(type, { x: tx, y: -W * 0.05 });
         }
         state.tideRemaining--;
@@ -2079,10 +2178,10 @@
     if (!state.tideActive) {
       state.spawnTimer -= dt;
       if (state.spawnTimer <= 0) {
-        if (countNormalEnemies() < 28) {
+        if (countNormalEnemies() < maxNormal) {
           spawnEnemy(pickEnemyType());
         }
-        const interval = Math.max(0.36, 1.0 - state.elapsed * 0.0052);
+        const interval = Math.max(minInterval, 1.0 - state.elapsed * 0.0052);
         state.spawnTimer = interval * (0.85 + Math.random() * 0.3);
       }
     }
@@ -2094,7 +2193,7 @@
       state.goldTimer = 12 + Math.random() * 6;
     }
 
-    // 墨将 (75s 起每 35–45s)
+    // 墨将 (前 150s: 35–45s；150s 后: 30–38s)
     state.bossTimer -= dt;
     if (state.bossTimer <= 0) {
       const hasBoss = state.enemies.some(e => e.type === 'boss');
@@ -2102,7 +2201,9 @@
         spawnEnemy('boss');
         showBanner('墨将压阵', '连斩破敌', 1.35);
       }
-      state.bossTimer = 35 + Math.random() * 10;
+      state.bossTimer = state.elapsed >= 150
+        ? 30 + Math.random() * 8
+        : 35 + Math.random() * 10;
     }
   }
 
