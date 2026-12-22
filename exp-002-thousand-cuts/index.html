@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -201,6 +201,20 @@
     color: var(--amber);
     font-family: system-ui, -apple-system, sans-serif;
   }
+  .yudao-badge {
+    display: none;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(168, 224, 240, 0.14);
+    color: #c8f0fa;
+    border: 1px solid rgba(168, 224, 240, 0.35);
+    margin-left: 2px;
+  }
+  .yudao-badge.active {
+    display: inline-block;
+  }
   .combo-bar-bg {
     width: 116px;
     height: 4px;
@@ -270,31 +284,6 @@
     opacity: 0.95;
   }
 
-  /* 新墨影首次登场轻提示（位于顶部 HUD 下方，不遮挡连斩/一息条与大横幅） */
-  .enemy-tip {
-    position: absolute;
-    top: calc(138px + var(--safe-top));
-    left: 50%;
-    transform: translateX(-50%) translateY(-6px);
-    padding: 5px 14px;
-    border-radius: 99px;
-    background: rgba(8, 16, 24, 0.72);
-    border: 1px solid rgba(168, 212, 224, 0.28);
-    color: #dceff5;
-    font-size: 12.5px;
-    letter-spacing: 1.5px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease, transform 0.22s ease;
-    z-index: 11;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  }
-  .enemy-tip.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
   /* 中央横幅提示（阶段提升 / 墨潮来袭） */
   .banner-toast {
     position: absolute;
@@ -324,6 +313,31 @@
     font-size: 12px;
     letter-spacing: 4px;
     color: var(--amber);
+  }
+
+  /* 顶部 HUD 下方独立的新墨影轻提示（不遮挡主横幅与连斩/一息条） */
+  .enemy-tip {
+    position: absolute;
+    top: calc(144px + var(--safe-top));
+    left: 50%;
+    transform: translate(-50%, -6px);
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: rgba(8, 16, 23, 0.78);
+    border: 1px solid rgba(168, 212, 224, 0.28);
+    color: #dcebf0;
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 11;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+  }
+  .enemy-tip.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   /* 覆盖层通用 */
@@ -628,6 +642,7 @@
         <div class="combo-num-wrap" id="combo-num-wrap">
           <span class="combo-prefix">连斩</span>
           <span class="combo-num" id="hud-combo">0</span>
+          <span class="yudao-badge" id="hud-yudao">御刀中</span>
         </div>
         <div class="combo-stage-row">
           <span class="stage-badge" id="hud-stage">凡刀</span>
@@ -645,8 +660,6 @@
         </div>
       </div>
 
-      <div class="enemy-tip" id="enemy-tip"></div>
-
       <div class="yixi-bottom-line" id="yixi-bottom-line"></div>
     </div>
 
@@ -655,6 +668,9 @@
       <div class="banner-main" id="banner-main">起势</div>
       <div class="banner-sub" id="banner-sub">刀光渐长 · ×1.5</div>
     </div>
+
+    <!-- 新墨影首次登场轻提示 -->
+    <div class="enemy-tip" id="enemy-tip"></div>
 
     <!-- 标题页 -->
     <div class="overlay active" id="screen-title">
@@ -680,7 +696,7 @@
         <div class="guide-list">
           <div class="guide-item">
             <div class="guide-icon">划</div>
-            <div>按住滑动，就是出刀</div>
+            <div>按住滑动出刀；按住不动也能御刀；轻轻划动更强</div>
           </div>
           <div class="guide-item">
             <div class="guide-icon">势</div>
@@ -715,7 +731,7 @@
           </div>
         </div>
         <div class="rules-box">
-          <p><strong>单指划屏</strong>即可挥刀，一刀可斩多影。连斩不断则刀势渐强：凡刀 → 起势 → 锋芒 → 无我。</p>
+          <p><strong>单指划屏</strong>即可挥刀，一刀可斩多影。按住不动也能御刀；轻轻划动出刀更强。连斩不断则刀势渐强：凡刀 → 起势 → 锋芒 → 无我。</p>
           <p><strong>一息爆发</strong>：连斩每满 30 自动触发，清扫全场并进入 6.5 秒慢动作、加宽刀光、双倍得分与自动追斩。</p>
           <p><strong>六种墨影</strong>：小墨、疾影、厚甲（需两刀）、散墨（斩后分裂）、金影（横穿加分）、墨将（高血精英）。</p>
         </div>
@@ -1148,17 +1164,18 @@
   const comboHud = document.getElementById('combo-hud');
   const comboNumWrap = document.getElementById('combo-num-wrap');
   const hudCombo = document.getElementById('hud-combo');
+  const hudYuDao = document.getElementById('hud-yudao');
   const hudStage = document.getElementById('hud-stage');
   const hudMult = document.getElementById('hud-mult');
   const hudComboBar = document.getElementById('hud-combo-bar');
   const yixiHud = document.getElementById('yixi-hud');
   const hudYixiBar = document.getElementById('hud-yixi-bar');
   const yixiBottomLine = document.getElementById('yixi-bottom-line');
-  const enemyTipEl = document.getElementById('enemy-tip');
 
   const bannerToast = document.getElementById('banner-toast');
   const bannerMain = document.getElementById('banner-main');
   const bannerSub = document.getElementById('banner-sub');
+  const enemyTipEl = document.getElementById('enemy-tip');
 
   const screenTitle = document.getElementById('screen-title');
   const screenGuide = document.getElementById('screen-guide');
@@ -1209,6 +1226,15 @@
     { name: '锋芒', minCombo: 25, widthRatio: 0.072, mult: 2.0, core: '#fffdf2', edge: '#ffe082', glow: 'rgba(255,220,120,0.52)', trailLife: 0.22 },
     { name: '无我', minCombo: 50, widthRatio: 0.092, mult: 3.0, core: '#fff5e0', edge: '#ff8a4c', glow: 'rgba(255,130,65,0.58)',  trailLife: 0.26 }
   ];
+
+  // 新墨影首次登场轻提示文案（小墨不提示）
+  const ENEMY_TIPS = {
+    swift: '疾影 · 快而脆，一刀带走',
+    armor: '厚甲 · 要连划两势破甲',
+    split: '散墨 · 斩开还会裂成两只小墨',
+    gold:  '金影 · 横穿战场，限时高分',
+    boss:  '墨将 · 八血精英，连斩破甲'
+  };
 
   function getStageIndex(combo) {
     if (combo >= 50) return 3;
@@ -1329,9 +1355,8 @@
     bannerTimer: 0,
     tipTimer: 0,
     tipQueue: [],
-    seenEnemyTypes: new Set(),
-    milestone90: false,
-    milestone150: false,
+    seenEnemyTips: new Set(),
+    deepNightStage: 0,
     dyingTimer: 0,
     overCountTimer: 0,
     isNewRecord: false,
@@ -1354,11 +1379,17 @@
     rings: [],
     floats: [],
     autoSlashes: [],
-
-    // 划屏输入
+    yuDaoBlades: [],
+    // 划屏输入与按住御刀
     pointerId: null,
     lastPx: 0,
     lastPy: 0,
+    holding: false,
+    holdTimer: 0,
+    holdAnchorX: 0,
+    holdAnchorY: 0,
+    yuDaoActive: false,
+    yuDaoCooldown: 0,
     trail: [],
     strokeHitIds: new Set(),
     strokeKills: 0,
@@ -1391,9 +1422,8 @@
     state.bannerTimer = 0;
     state.tipTimer = 0;
     state.tipQueue.length = 0;
-    state.seenEnemyTypes.clear();
-    state.milestone90 = false;
-    state.milestone150 = false;
+    state.seenEnemyTips.clear();
+    state.deepNightStage = 0;
     state.dyingTimer = 0;
     state.overCountTimer = 0;
     state.isNewRecord = false;
@@ -1413,8 +1443,15 @@
     state.rings.length = 0;
     state.floats.length = 0;
     state.autoSlashes.length = 0;
+    state.yuDaoBlades.length = 0;
 
     state.pointerId = null;
+    state.holding = false;
+    state.holdTimer = 0;
+    state.holdAnchorX = 0;
+    state.holdAnchorY = 0;
+    state.yuDaoActive = false;
+    state.yuDaoCooldown = 0;
     state.trail.length = 0;
     state.strokeHitIds.clear();
     state.strokeKills = 0;
@@ -1422,22 +1459,8 @@
 
     bannerToast.classList.remove('show');
     enemyTipEl.classList.remove('show');
+    hudYuDao.classList.remove('active');
     updateHUD();
-  }
-
-  const ENEMY_FIRST_TIPS = {
-    swift: '疾影 · 快而脆，一刀带走',
-    armor: '厚甲 · 要连划两势破甲',
-    split: '散墨 · 斩开还会裂成两只小墨',
-    gold:  '金影 · 横穿战场，限时高分',
-    boss:  '墨将 · 八血精英，连斩破甲'
-  };
-
-  function queueEnemyTip(type) {
-    const text = ENEMY_FIRST_TIPS[type];
-    if (!text || state.seenEnemyTypes.has(type)) return;
-    state.seenEnemyTypes.add(type);
-    state.tipQueue.push(text);
   }
 
   function showBanner(main, sub = '', duration = 1.35) {
@@ -1445,6 +1468,19 @@
     bannerSub.textContent = sub;
     bannerToast.classList.add('show');
     state.bannerTimer = duration;
+  }
+
+  function queueEnemyTip(type) {
+    const text = ENEMY_TIPS[type];
+    if (!text || state.seenEnemyTips.has(type)) return;
+    state.seenEnemyTips.add(type);
+    if (state.tipTimer <= 0) {
+      enemyTipEl.textContent = text;
+      enemyTipEl.classList.add('show');
+      state.tipTimer = 1.5;
+    } else {
+      state.tipQueue.push(text);
+    }
   }
 
   function updateHUD() {
@@ -1467,6 +1503,7 @@
       comboHud.classList.remove('active');
     }
 
+    hudYuDao.classList.toggle('active', state.yuDaoActive);
     comboHud.classList.toggle('yixi-mode', isYixi);
     yixiHud.classList.toggle('active', isYixi);
     yixiBottomLine.classList.toggle('active', isYixi);
@@ -1514,11 +1551,11 @@
     if (state.floats.length >= MAX_FLOATS) {
       state.floats.shift();
     }
-    let fx = Math.max(40, Math.min(W - 40, x));
-    let fy = Math.max(110, Math.min(H - 64, y));
-    // 避开右上角暂停按钮区域，保持在击杀点附近不遮挡按钮
-    if (fy < 148 && fx > W - 110) {
-      fx = Math.max(40, W - 110);
+    // 避开顶部 HUD（y 至少 110）以及右上角暂停按钮区域
+    let fx = Math.max(44, Math.min(W - 44, x));
+    const fy = Math.max(110, Math.min(H - 60, y));
+    if (fy < 155 && fx > W - 96) {
+      fx = W - 96;
     }
     state.floats.push({
       x: fx,
@@ -1783,6 +1820,10 @@
       state.mode = 'dying';
       state.dyingTimer = 0.6;
       state.pointerId = null;
+      state.holding = false;
+      state.holdTimer = 0;
+      state.yuDaoActive = false;
+      state.yuDaoCooldown = 0;
       state.trail.length = 0;
     } else {
       audio.playLampHit(false);
@@ -1841,6 +1882,10 @@
       addFloat(state.strokeLastKillPos.x, state.strokeLastKillPos.y - 26, `${label} +${bonus}`, '#ffd97d', 20);
     }
     state.pointerId = null;
+    state.holding = false;
+    state.holdTimer = 0;
+    state.yuDaoActive = false;
+    state.yuDaoCooldown = 0;
     state.strokeHitIds.clear();
     state.strokeKills = 0;
     state.strokeLastKillPos = null;
@@ -1865,6 +1910,12 @@
     const pt = getCanvasCoords(e);
     state.lastPx = pt.x;
     state.lastPy = pt.y;
+    state.holding = true;
+    state.holdTimer = 0;
+    state.holdAnchorX = pt.x;
+    state.holdAnchorY = pt.y;
+    state.yuDaoActive = false;
+    state.yuDaoCooldown = 0;
     state.strokeHitIds.clear();
     state.strokeKills = 0;
     state.strokeLastKillPos = null;
@@ -1877,6 +1928,24 @@
   canvas.addEventListener('pointermove', (e) => {
     if (state.mode !== 'playing' || e.pointerId !== state.pointerId) return;
     const pt = getCanvasCoords(e);
+    const anchorDist = Math.hypot(pt.x - state.holdAnchorX, pt.y - state.holdAnchorY);
+
+    // 明显划动（位移 >= 22px）：立即退出御刀，无缝切回主动划屏出刀
+    if (anchorDist >= 22) {
+      if (state.yuDaoActive) {
+        state.yuDaoActive = false;
+        state.yuDaoCooldown = 0;
+      }
+      state.holdTimer = 0;
+      state.holdAnchorX = pt.x;
+      state.holdAnchorY = pt.y;
+    } else if (state.yuDaoActive) {
+      // 御刀中缓慢微移不取消御刀，也不触发宽刀光
+      state.lastPx = pt.x;
+      state.lastPy = pt.y;
+      return;
+    }
+
     const dist = Math.hypot(pt.x - state.lastPx, pt.y - state.lastPy);
     if (dist < 2) return;
 
@@ -1946,17 +2015,17 @@
       state.bannerTimer -= dt;
       if (state.bannerTimer <= 0) bannerToast.classList.remove('show');
     }
-
-    // 独立的新墨影首次登场轻提示队列
     if (state.tipTimer > 0) {
       state.tipTimer -= dt;
       if (state.tipTimer <= 0) {
-        enemyTipEl.classList.remove('show');
+        if (state.tipQueue.length > 0) {
+          enemyTipEl.textContent = state.tipQueue.shift();
+          enemyTipEl.classList.add('show');
+          state.tipTimer = 1.5;
+        } else {
+          enemyTipEl.classList.remove('show');
+        }
       }
-    } else if (state.tipQueue.length > 0) {
-      enemyTipEl.textContent = state.tipQueue.shift();
-      enemyTipEl.classList.add('show');
-      state.tipTimer = 1.55;
     }
 
     for (let i = state.trail.length - 1; i >= 0; i--) {
@@ -1989,6 +2058,11 @@
       state.autoSlashes[i].life -= dt;
       if (state.autoSlashes[i].life <= 0) state.autoSlashes.splice(i, 1);
     }
+
+    for (let i = state.yuDaoBlades.length - 1; i >= 0; i--) {
+      state.yuDaoBlades[i].life -= dt;
+      if (state.yuDaoBlades[i].life <= 0) state.yuDaoBlades.splice(i, 1);
+    }
   }
 
   function updatePlaying(dt) {
@@ -2020,6 +2094,24 @@
       if (state.autoSlashTimer <= 0) {
         state.autoSlashTimer = 0.55;
         fireAutoBlade();
+      }
+    }
+
+    // 按住御刀（省力模式）：按住 0.3s 无明显划动即进入，每 0.55s 自动斩出一道刀气
+    if (state.holding) {
+      if (!state.yuDaoActive) {
+        state.holdTimer += dt;
+        if (state.holdTimer >= 0.3) {
+          state.yuDaoActive = true;
+          state.yuDaoCooldown = 0;
+        }
+      }
+      if (state.yuDaoActive) {
+        state.yuDaoCooldown -= dt;
+        if (state.yuDaoCooldown <= 0) {
+          const fired = fireYuDaoBlade();
+          state.yuDaoCooldown = fired ? 0.55 : 0.12;
+        }
       }
     }
 
@@ -2098,7 +2190,7 @@
     let target = null;
     let bestD = Infinity;
     for (const e of state.enemies) {
-      // 自动刀气只打普通墨影，不打墨将，也不自动收掉金影
+      // 自动刀气仅锁定普通墨影，不打墨将，也不自动收掉金影
       if (e.type === 'boss' || e.type === 'gold' || e.warnTimer > 0) continue;
       const d = Math.hypot(e.x - lampX, e.y - lampY);
       if (d < bestD) {
@@ -2116,20 +2208,47 @@
     damageEnemy(target, 1, false, false);
   }
 
+  function fireYuDaoBlade() {
+    let normalTarget = null;
+    let normalBestD = Infinity;
+    let bossTarget = null;
+    let bossBestD = Infinity;
+
+    for (const e of state.enemies) {
+      // 跳过预警中墨影，严格排除金影
+      if (e.warnTimer > 0 || e.type === 'gold') continue;
+      const d = Math.hypot(e.x - lampX, e.y - lampY);
+      if (e.type === 'boss') {
+        if (d < bossBestD) {
+          bossBestD = d;
+          bossTarget = e;
+        }
+      } else if (d < normalBestD) {
+        normalBestD = d;
+        normalTarget = e;
+      }
+    }
+
+    const target = normalTarget || bossTarget;
+    if (!target) return false;
+
+    state.yuDaoBlades.push({
+      x1: lampX, y1: lampY - 12,
+      x2: target.x, y2: target.y,
+      life: 0.2, maxLife: 0.2
+    });
+    // 命中处斩痕火花
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 45 + Math.random() * 90;
+      addParticle(target.x, target.y, Math.cos(a) * sp, Math.sin(a) * sp, 1.8, '#c8f2ff', 0.18);
+    }
+    audio.playSlash(0);
+    damageEnemy(target, 1, false, false);
+    return true;
+  }
+
   function updateSpawners(dt) {
-    // 后期压力里程碑（90s 与 150s，前 90s 节奏保持不变）
-    if (!state.milestone90 && state.elapsed >= 90) {
-      state.milestone90 = true;
-      showBanner('夜更深 · 墨更急', '墨影渐疾 · 墨潮汹涌', 1.5);
-    }
-    if (!state.milestone150 && state.elapsed >= 150) {
-      state.milestone150 = true;
-      showBanner('夜更深 · 墨影如织', '群墨压境 · 守灯莫懈', 1.5);
-    }
-
-    const maxNormal = state.elapsed >= 150 ? 32 : 28;
-    const minInterval = state.elapsed >= 150 ? 0.29 : (state.elapsed >= 90 ? 0.32 : 0.36);
-
     // 开局第 1 秒，先来一只慢悠悠的小墨
     if (!state.firstSpawned) {
       state.spawnTimer -= dt;
@@ -2141,18 +2260,25 @@
       return;
     }
 
-    // 墨潮调度 (前 90s: 8–10 只 / 25–30s；90s 后: 10–12 只 / 22–27s)
+    // 后期「夜更深」里程碑（前 90 秒保持原节奏不变）
+    if (state.deepNightStage < 1 && state.elapsed >= 90) {
+      state.deepNightStage = 1;
+      showBanner('夜更深 · 墨更急', '墨影加速 · 墨潮更密', 1.5);
+    } else if (state.deepNightStage < 2 && state.elapsed >= 150) {
+      state.deepNightStage = 2;
+      showBanner('夜更深 · 墨影如潮', '万墨齐压 · 严守灯火', 1.5);
+    }
+
+    const maxNormal = state.elapsed >= 150 ? 32 : 28;
+
+    // 墨潮调度（90s 前：8–10 只、间隔 25–30s；90s 后：10–12 只、间隔 22–27s）
     if (!state.tideActive) {
       state.tideTimer -= dt;
       if (state.tideTimer <= 0) {
         state.tideActive = true;
-        state.tideRemaining = state.elapsed >= 90
-          ? 10 + Math.floor(Math.random() * 3)
-          : 8 + Math.floor(Math.random() * 3);
+        state.tideRemaining = (state.elapsed >= 90 ? 10 : 8) + Math.floor(Math.random() * 3);
         state.tideSubTimer = 0.35;
-        state.tideTimer = state.elapsed >= 90
-          ? 22 + Math.random() * 5
-          : 25 + Math.random() * 5;
+        state.tideTimer = (state.elapsed >= 90 ? 22 : 25) + Math.random() * 5;
         showBanner('墨潮来袭', '连斩良机', 1.3);
       }
     } else {
@@ -2174,13 +2300,14 @@
       }
     }
 
-    // 普通刷怪（墨潮期间暂停）
+    // 普通刷怪（墨潮期间暂停；间隔下限：90s 前 0.36s，90s 后 0.32s，150s 后 0.29s）
     if (!state.tideActive) {
       state.spawnTimer -= dt;
       if (state.spawnTimer <= 0) {
         if (countNormalEnemies() < maxNormal) {
           spawnEnemy(pickEnemyType());
         }
+        const minInterval = state.elapsed >= 150 ? 0.29 : (state.elapsed >= 90 ? 0.32 : 0.36);
         const interval = Math.max(minInterval, 1.0 - state.elapsed * 0.0052);
         state.spawnTimer = interval * (0.85 + Math.random() * 0.3);
       }
@@ -2193,7 +2320,7 @@
       state.goldTimer = 12 + Math.random() * 6;
     }
 
-    // 墨将 (前 150s: 35–45s；150s 后: 30–38s)
+    // 墨将 (75s 起每 35–45s；150s 后缩到 30–38s)
     state.bossTimer -= dt;
     if (state.bossTimer <= 0) {
       const hasBoss = state.enemies.some(e => e.type === 'boss');
@@ -2201,9 +2328,7 @@
         spawnEnemy('boss');
         showBanner('墨将压阵', '连斩破敌', 1.35);
       }
-      state.bossTimer = state.elapsed >= 150
-        ? 30 + Math.random() * 8
-        : 35 + Math.random() * 10;
+      state.bossTimer = state.elapsed >= 150 ? (30 + Math.random() * 8) : (35 + Math.random() * 10);
     }
   }
 
@@ -2246,6 +2371,7 @@
     drawLamp();
     drawEnemies();
     drawAutoSlashes();
+    drawYuDaoVisuals();
     drawBladeTrail();
     drawRingsAndParticles();
     drawFloats();
@@ -2537,6 +2663,48 @@
       ctx.moveTo(s.x1, s.y1);
       ctx.lineTo(s.x2, s.y2);
       ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawYuDaoVisuals() {
+    // 御刀轻盈月白/青白刀气轨迹
+    for (const b of state.yuDaoBlades) {
+      const a = b.life / b.maxLife;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(155, 222, 240, ${a * 0.42})`;
+      ctx.lineWidth = 6 * a;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(238, 250, 255, ${a * 0.92})`;
+      ctx.lineWidth = 2 * a;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 御刀激活时，在手指附近绘制克制的月白微光呼吸环与「御刀」小字
+    if (state.mode === 'playing' && state.holding && state.yuDaoActive) {
+      const pulse = 0.5 + 0.5 * Math.sin(state.time * 7);
+      const r = 18 + pulse * 5;
+      ctx.save();
+      ctx.strokeStyle = `rgba(185, 232, 246, ${0.32 + pulse * 0.22})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(state.lastPx, state.lastPy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(218, 244, 252, 0.78)';
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('御刀', state.lastPx, state.lastPy - r - 9);
       ctx.restore();
     }
   }
