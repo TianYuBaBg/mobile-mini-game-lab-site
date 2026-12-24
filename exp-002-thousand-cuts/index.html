@@ -122,15 +122,15 @@
     font-family: system-ui, -apple-system, sans-serif;
   }
 
-  /* 下一次择符小进度提示（不挡战场，贴在得分下方） */
+  /* 托管流派状态 + 下一次自动择符提示 */
   .next-card-pill {
     margin-top: 3px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-size: 10px;
-    letter-spacing: 1px;
-    color: rgba(245, 200, 128, 0.82);
+    letter-spacing: 0.8px;
+    color: rgba(245, 200, 128, 0.88);
     font-family: system-ui, -apple-system, sans-serif;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
   }
@@ -140,6 +140,26 @@
     border-radius: 50%;
     background: var(--amber);
     box-shadow: 0 0 6px var(--amber-glow);
+  }
+  .school-status-pill {
+    margin-top: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(12, 24, 34, 0.78);
+    border: 1px solid rgba(125, 230, 255, 0.3);
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: #c8f2ff;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .school-status-pill .sep {
+    opacity: 0.45;
+  }
+  .school-status-pill .host-tag {
+    color: var(--jade);
   }
 
   .btn-pause {
@@ -170,7 +190,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 140px;
+    min-width: 150px;
     opacity: 0;
     transition: opacity 0.2s ease;
   }
@@ -224,17 +244,20 @@
     font-family: system-ui, -apple-system, sans-serif;
   }
   .yudao-badge {
-    display: none;
+    display: inline-block;
     font-size: 10px;
-    letter-spacing: 1px;
-    padding: 1px 5px;
+    letter-spacing: 0.8px;
+    padding: 1px 6px;
     border-radius: 4px;
     background: rgba(125, 230, 255, 0.14);
     color: #c8f2ff;
     border: 1px solid rgba(125, 230, 255, 0.36);
+    white-space: nowrap;
   }
-  .yudao-badge.active {
-    display: inline-block;
+  .yudao-badge.manual {
+    background: rgba(245, 179, 88, 0.18);
+    color: #ffe6a8;
+    border-color: rgba(245, 179, 88, 0.5);
   }
   .baizhan-badge {
     display: none;
@@ -251,7 +274,7 @@
     display: inline-block;
   }
   .combo-bar-bg {
-    width: 114px;
+    width: 118px;
     height: 4px;
     margin-top: 5px;
     border-radius: 99px;
@@ -304,7 +327,7 @@
     transform-origin: left center;
   }
 
-  /* 底部强化状态条：严格最多 4 条短标签，贴在石阶最底部，完全不挡战场 */
+  /* 底部强化状态条：最多 4 条短标签 */
   .build-hud {
     position: absolute;
     left: 10px;
@@ -433,7 +456,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+    padding: calc(18px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.24s ease;
@@ -446,10 +469,10 @@
   /* 标题页 */
   #screen-title {
     justify-content: space-between;
-    background: linear-gradient(180deg, rgba(6, 12, 18, 0.56) 0%, rgba(6, 12, 18, 0.14) 45%, rgba(6, 12, 18, 0.74) 100%);
+    background: linear-gradient(180deg, rgba(6, 12, 18, 0.62) 0%, rgba(6, 12, 18, 0.16) 44%, rgba(6, 12, 18, 0.82) 100%);
   }
   .title-header {
-    margin-top: 9vh;
+    margin-top: 5vh;
     text-align: center;
   }
   .title-seal {
@@ -460,11 +483,11 @@
     border: 1px solid rgba(245, 179, 88, 0.42);
     padding: 3px 10px 3px 14px;
     border-radius: 4px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     background: rgba(12, 18, 24, 0.56);
   }
   .game-title {
-    font-size: 45px;
+    font-size: 42px;
     font-weight: 700;
     letter-spacing: 12px;
     padding-left: 12px;
@@ -472,43 +495,122 @@
     text-shadow: 0 4px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(160, 215, 230, 0.25);
   }
   .game-subtitle {
-    margin-top: 10px;
-    font-size: 13.5px;
-    letter-spacing: 4px;
+    margin-top: 8px;
+    font-size: 13px;
+    letter-spacing: 3.5px;
     color: #a9c0ca;
   }
   .best-pill {
-    margin-top: 16px;
+    margin-top: 12px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 16px;
+    padding: 5px 15px;
     border-radius: 99px;
     background: rgba(10, 18, 26, 0.68);
     border: 1px solid var(--ink-line);
-    font-size: 13px;
+    font-size: 12.5px;
     color: #cddde4;
     font-family: system-ui, -apple-system, sans-serif;
   }
   .best-pill strong {
     color: var(--amber);
-    font-size: 15px;
+    font-size: 14.5px;
   }
+
+  /* 开局流派选择器（一次性策略） */
+  .school-picker {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 6px;
+  }
+  .school-picker-label {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #a8c4ce;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .school-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .school-btn {
+    position: relative;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(170, 214, 228, 0.22);
+    background: rgba(9, 18, 26, 0.78);
+    color: #dcecf2;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .school-btn:active {
+    transform: scale(0.97);
+  }
+  .school-btn .s-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .school-btn .s-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f4fbff;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "Microsoft YaHei", serif;
+  }
+  .school-btn .s-tag {
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-sub);
+    letter-spacing: 0.5px;
+  }
+  .school-btn .s-desc {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #9cb6c0;
+  }
+  .school-btn.active {
+    border-color: var(--s-accent, var(--amber));
+    background: linear-gradient(135deg, rgba(20, 36, 48, 0.94) 0%, rgba(12, 22, 32, 0.94) 100%);
+    box-shadow: 0 0 16px rgba(245, 179, 88, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .school-btn.active .s-tag {
+    color: var(--s-accent, var(--amber));
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .school-btn[data-school="yudao"]   { --s-accent: #7de6ff; }
+  .school-btn[data-school="leiyin"]  { --s-accent: #a5b4fc; }
+  .school-btn[data-school="shoudeng"]{ --s-accent: #78e0b2; }
+  .school-btn[data-school="baizhan"] { --s-accent: #ff9d5c; }
 
   .title-actions {
     width: 100%;
-    max-width: 280px;
+    max-width: 300px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 4vh;
+    gap: 10px;
+    margin-bottom: 2vh;
   }
 
   /* 按钮样式 */
   .btn {
     width: 100%;
-    min-height: 48px;
-    padding: 11px 18px;
+    min-height: 46px;
+    padding: 10px 18px;
     border-radius: 12px;
     border: 1px solid rgba(185, 220, 230, 0.24);
     background: rgba(12, 22, 31, 0.8);
@@ -546,7 +648,7 @@
     flex: 1;
     font-size: 14px;
     letter-spacing: 2px;
-    min-height: 46px;
+    min-height: 44px;
   }
 
   /* 弹窗卡片 */
@@ -566,7 +668,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 13px;
     max-height: 92%;
     overflow-y: auto;
   }
@@ -580,7 +682,7 @@
   /* ===================== 策略选卡界面 ===================== */
   #screen-cards {
     z-index: 26;
-    background: radial-gradient(circle at 50% 45%, rgba(16, 30, 42, 0.84) 0%, rgba(4, 8, 13, 0.9) 100%);
+    background: radial-gradient(circle at 50% 45%, rgba(16, 30, 42, 0.86) 0%, rgba(4, 8, 13, 0.92) 100%);
   }
   .card-select-wrap {
     width: 100%;
@@ -588,11 +690,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
   }
   .card-select-header {
     text-align: center;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
   .card-select-kicker {
     display: inline-block;
@@ -607,7 +709,7 @@
     font-family: system-ui, -apple-system, sans-serif;
   }
   .card-select-title {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 700;
     letter-spacing: 8px;
     padding-left: 8px;
@@ -615,9 +717,9 @@
     text-shadow: 0 0 18px rgba(170, 224, 240, 0.35);
   }
   .card-select-sub {
-    margin-top: 3px;
+    margin-top: 4px;
     font-size: 12px;
-    letter-spacing: 2px;
+    letter-spacing: 1.2px;
     color: var(--text-sub);
     font-family: system-ui, -apple-system, sans-serif;
   }
@@ -626,14 +728,14 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
   }
 
   .rune-card {
     position: relative;
     width: 100%;
-    min-height: 88px;
-    padding: 13px 14px;
+    min-height: 86px;
+    padding: 12px 14px;
     border-radius: 14px;
     border: 1px solid rgba(180, 220, 232, 0.24);
     background: linear-gradient(135deg, rgba(16, 29, 40, 0.94) 0%, rgba(10, 19, 27, 0.96) 100%);
@@ -664,8 +766,24 @@
   .rune-card.cat-lamp  { --accent: #78e0b2; border-color: rgba(120, 224, 178, 0.34); }
   .rune-card.cat-omen  { --accent: #ff8a4c; border-color: rgba(255, 138, 76, 0.38); }
 
+  /* 当前流派自动推荐高亮 */
+  .rune-card.auto-pick {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(255, 217, 125, 0.24), inset 0 0 0 1px rgba(255, 217, 125, 0.28);
+  }
+  .auto-pick-badge {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #f5b358, #ffd97d);
+    color: #241300;
+    letter-spacing: 0.5px;
+  }
+
   .rune-card.locked {
-    opacity: 0.72;
+    opacity: 0.85;
     cursor: default;
   }
   .rune-card:not(.locked):hover {
@@ -678,8 +796,8 @@
   }
 
   .rune-icon {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -690,8 +808,8 @@
     color: var(--accent);
   }
   .rune-icon svg {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .rune-body {
@@ -704,7 +822,7 @@
   .rune-head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
   .rune-name {
@@ -724,8 +842,8 @@
     letter-spacing: 1px;
   }
   .rune-desc {
-    font-size: 12.5px;
-    line-height: 1.38;
+    font-size: 12.2px;
+    line-height: 1.36;
     color: #d8eaf0;
   }
   .rune-trade {
@@ -756,12 +874,37 @@
     font-weight: 700;
   }
 
+  /* 自动择符倒计时条 */
+  .auto-pick-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .auto-pick-bar-bg {
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .auto-pick-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #f5b358, #fff0b3);
+    transform-origin: left center;
+  }
   .card-select-foot {
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    color: #84a0ac;
+    font-size: 11.5px;
+    letter-spacing: 0.8px;
+    color: #d7e8f0;
     text-align: center;
     font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card-select-foot strong {
+    color: var(--gold);
   }
 
   /* 指引卡 */
@@ -851,7 +994,20 @@
     font-weight: 600;
   }
 
-  /* 结算/暂停中的本局灯符摘要 */
+  /* 结算/暂停中的流派与灯符摘要 */
+  .summary-school {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: rgba(125, 230, 255, 0.1);
+    border: 1px solid rgba(125, 230, 255, 0.34);
+    color: #d8f6ff;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
   .summary-builds {
     width: 100%;
     display: flex;
@@ -930,7 +1086,12 @@
         <div class="score-box">
           <span class="score-label">得分</span>
           <span class="score-val" id="hud-score">0</span>
-          <span class="next-card-pill" id="hud-next-card"><span class="next-card-dot"></span>择符 <span id="hud-card-sec">17s</span></span>
+          <span class="school-status-pill" id="hud-school-pill">
+            <span id="hud-school-name">御刀阵</span>
+            <span class="sep">·</span>
+            <span class="host-tag">托管中</span>
+          </span>
+          <span class="next-card-pill" id="hud-next-card"><span class="next-card-dot"></span>自动择符 <span id="hud-card-sec">26s</span></span>
         </div>
         <button class="btn-pause" id="btn-pause" aria-label="暂停" type="button">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
@@ -944,7 +1105,7 @@
         <div class="combo-num-wrap" id="combo-num-wrap">
           <span class="combo-prefix">连斩</span>
           <span class="combo-num" id="hud-combo">0</span>
-          <span class="yudao-badge" id="hud-yudao">御刀中</span>
+          <span class="yudao-badge" id="hud-yudao">自动御刀中</span>
         </div>
         <div class="combo-stage-row">
           <span class="stage-badge" id="hud-stage">凡刀</span>
@@ -963,7 +1124,7 @@
         </div>
       </div>
 
-      <!-- 本局已获得强化（严格最多显示 4 条短标签） -->
+      <!-- 本局已获得强化（最多显示 4 条短标签） -->
       <div class="build-hud" id="build-hud"></div>
 
       <div class="yixi-bottom-line" id="yixi-bottom-line"></div>
@@ -981,11 +1142,18 @@
     <!-- 标题页 -->
     <div class="overlay active" id="screen-title">
       <div class="title-header">
-        <div class="title-seal">雨夜古寺 · 灯符版</div>
+        <div class="title-seal">雨夜古寺 · 自动托管版</div>
         <h1 class="game-title">一息千斩</h1>
-        <p class="game-subtitle">少动手 · 多成流 · 一灯一刀</p>
+        <p class="game-subtitle">开局定流派 · 放下手也能打满一局</p>
         <div class="best-pill">历史最高 <strong id="title-best">0</strong></div>
       </div>
+
+      <!-- 开局流派选择 -->
+      <div class="school-picker">
+        <div class="school-picker-label">选择本局流派（点「开始守夜」即全程托管）</div>
+        <div class="school-grid" id="school-grid"></div>
+      </div>
+
       <div class="title-actions">
         <button class="btn btn-primary" id="btn-start" type="button">开始守夜</button>
         <div class="btn-row">
@@ -998,35 +1166,40 @@
     <!-- 首次指引卡 -->
     <div class="overlay modal-backdrop" id="screen-guide">
       <div class="card">
-        <h2 class="card-title">出刀要诀</h2>
+        <h2 class="card-title">守夜要诀</h2>
         <div class="guide-list">
           <div class="guide-item">
-            <div class="guide-icon">划</div>
-            <div>按住不动可<strong>御刀</strong>自动斩敌；主动划屏更宽、更狠、得分更高</div>
+            <div class="guide-icon">刀</div>
+            <div><strong>自动御刀，不用按</strong>；想主动飙分再划屏，仍享 +15% 锋意赏分</div>
           </div>
           <div class="guide-item">
-            <div class="guide-icon">符</div>
-            <div>每次一息结束或每隔约 17 秒<strong>择一灯符</strong>，叠加成流派</div>
+            <div class="guide-icon">派</div>
+            <div><strong>开局定流派，每约 25–30 秒自动择符</strong>，不操作也能自动成流</div>
           </div>
           <div class="guide-item">
-            <div class="guide-icon">灯</div>
-            <div>守住三盏灯芯，善用金盾、寒雨与百斩熬过长夜</div>
+            <div class="guide-icon">改</div>
+            <div>择符弹出后约 2.8 秒自动选最优牌；想手选可随时点卡或按 1/2/3</div>
           </div>
         </div>
         <button class="btn btn-primary" id="btn-guide-go" type="button">出刀</button>
       </div>
     </div>
 
-    <!-- 灯符/刀意 三选一弹窗 -->
+    <!-- 灯符/刀意 三选一弹窗（支持流派自动倒计时选择） -->
     <div class="overlay modal-backdrop" id="screen-cards">
       <div class="card-select-wrap">
         <div class="card-select-header">
-          <div class="card-select-kicker" id="card-kicker">夜深 · 择势成流</div>
+          <div class="card-select-kicker" id="card-kicker">夜深 · 自动择符</div>
           <h2 class="card-select-title">择一灯符</h2>
-          <p class="card-select-sub" id="card-sub">战局已暂停 · 点选一枚强化本局</p>
+          <p class="card-select-sub" id="card-sub">战局已暂停 · 可点卡或按 1/2/3 手动改选</p>
         </div>
         <div class="card-options" id="card-options"></div>
-        <div class="card-select-foot">可叠加 · 有取舍 · 不同流派重开可试</div>
+        <div class="auto-pick-footer">
+          <div class="auto-pick-bar-bg">
+            <div class="auto-pick-bar-fill" id="auto-pick-bar"></div>
+          </div>
+          <div class="card-select-foot" id="card-auto-foot">2.8s 后将自动选择 <strong>—</strong></div>
+        </div>
       </div>
     </div>
 
@@ -1050,8 +1223,8 @@
           </div>
         </div>
         <div class="rules-box">
-          <p><strong>御刀与划屏</strong>：按住不动自动「御刀」省力守夜，配合灯符能成御刀阵；主动单指划屏有<strong>+15% 锋意赏分</strong>、阔锋连斩与斩金影优势，上限更高。</p>
-          <p><strong>灯符 · 刀意</strong>：每次一息结束或约每隔 17–18 秒暂停弹出 3 张随机强化（共 10 种，涵盖御刀多斩/提速、阔锋留痕、裂甲震波、延息慢动、护灯回芯、寒雨控场、残雷追魂、引金招财、百斩重燃），可叠加成不同流派。</p>
+          <p><strong>自动御刀，不用按</strong>：进入战局默认开启自动御刀，自动攻击墨影（不抢金影）；想主动再划屏，仍享 <strong>+15% 锋意赏分</strong> 与斩金影优势。</p>
+          <p><strong>开局定流派，每约 25–30 秒自动择符</strong>：四派各有一套自动择符优先级（御刀阵 / 雷引 / 守灯 / 百斩），倒计时内可随时点卡或按 1/2/3 手动改选。</p>
           <p><strong>六种墨影</strong>：小墨、疾影、厚甲（两刀）、散墨（分裂）、金影（限时高分）、墨将（精英）。</p>
         </div>
         <button class="btn" id="btn-codex-close" type="button">返回</button>
@@ -1062,6 +1235,7 @@
     <div class="overlay modal-backdrop" id="screen-pause">
       <div class="card">
         <h2 class="card-title">暂歇</h2>
+        <div class="summary-school" id="pause-school">流派：御刀阵</div>
         <div class="summary-builds" id="pause-builds"></div>
         <button class="btn btn-primary" id="btn-resume" type="button">继续守夜</button>
         <button class="btn" id="btn-restart-pause" type="button">重新开始</button>
@@ -1074,6 +1248,7 @@
     <div class="overlay modal-backdrop" id="screen-gameover">
       <div class="card">
         <h2 class="card-title">灯灭夜尽</h2>
+        <div class="summary-school" id="over-school">流派：御刀阵</div>
         <div class="over-score-wrap">
           <div class="over-score-label">本局得分</div>
           <div class="over-score-val" id="over-score">0</div>
@@ -1106,15 +1281,18 @@
   'use strict';
 
   /* =========================================================
-   * 1. 持久化存储 (localStorage: yixi_qianzhan_v1，完全兼容旧档)
+   * 1. 持久化存储 (兼容旧档 + 记住上次流派)
    * ========================================================= */
   const STORAGE_KEY = 'yixi_qianzhan_v1';
+  const VALID_SCHOOLS = ['yudao', 'leiyin', 'shoudeng', 'baizhan'];
+
   const defaultSave = {
     bestScore: 0,
     bestCombo: 0,
     totalKills: 0,
     soundOn: true,
-    seenGuide: false
+    seenGuide: false,
+    selectedSchool: 'yudao'
   };
 
   function loadSave() {
@@ -1127,7 +1305,8 @@
         bestCombo: Number(parsed.bestCombo) || 0,
         totalKills: Number(parsed.totalKills) || 0,
         soundOn: parsed.soundOn !== undefined ? Boolean(parsed.soundOn) : true,
-        seenGuide: Boolean(parsed.seenGuide)
+        seenGuide: Boolean(parsed.seenGuide),
+        selectedSchool: VALID_SCHOOLS.includes(parsed.selectedSchool) ? parsed.selectedSchool : 'yudao'
       };
     } catch (e) {
       return { ...defaultSave };
@@ -1594,6 +1773,7 @@
 
   const hudEl = document.getElementById('hud');
   const hudScore = document.getElementById('hud-score');
+  const hudSchoolName = document.getElementById('hud-school-name');
   const hudCardSec = document.getElementById('hud-card-sec');
   const comboHud = document.getElementById('combo-hud');
   const comboNumWrap = document.getElementById('combo-num-wrap');
@@ -1620,9 +1800,14 @@
   const screenPause = document.getElementById('screen-pause');
   const screenOver = document.getElementById('screen-gameover');
 
+  const schoolGridEl = document.getElementById('school-grid');
   const cardKickerEl = document.getElementById('card-kicker');
   const cardSubEl = document.getElementById('card-sub');
   const cardOptionsEl = document.getElementById('card-options');
+  const autoPickBarEl = document.getElementById('auto-pick-bar');
+  const cardAutoFootEl = document.getElementById('card-auto-foot');
+  const pauseSchoolEl = document.getElementById('pause-school');
+  const overSchoolEl = document.getElementById('over-school');
   const pauseBuildsEl = document.getElementById('pause-builds');
   const overBuildsEl = document.getElementById('over-builds');
 
@@ -1637,8 +1822,86 @@
   const overNewRecordEl = document.getElementById('over-new-record');
 
   /* =========================================================
-   * 4. 刀势阶段与十种「灯符 / 刀意」策略强化定义
+   * 4. 流派定义、刀势阶段与十种「灯符 / 刀意」
    * ========================================================= */
+  const SCHOOLS = [
+    {
+      id: 'yudao',
+      name: '御刀阵',
+      tag: '省手齐射',
+      desc: '双弦 · 疾锋 · 残雷 · 护灯',
+      priority: ['multi_yudao', 'fast_yudao', 'echo_yixi', 'lamp_mend', 'wide_mark', 'armor_breaker', 'rain_slow', 'yixi_extend', 'baizhan_echo', 'gold_lure']
+    },
+    {
+      id: 'leiyin',
+      name: '雷引',
+      tag: '连锁清场',
+      desc: '残雷 · 双弦 · 疾锋 · 阔锋',
+      priority: ['echo_yixi', 'multi_yudao', 'fast_yudao', 'wide_mark', 'armor_breaker', 'yixi_extend', 'baizhan_echo', 'rain_slow', 'lamp_mend', 'gold_lure']
+    },
+    {
+      id: 'shoudeng',
+      name: '守灯',
+      tag: '耐打续航',
+      desc: '护灯 · 寒雨 · 延息 · 疾锋',
+      priority: ['lamp_mend', 'rain_slow', 'yixi_extend', 'fast_yudao', 'multi_yudao', 'armor_breaker', 'wide_mark', 'echo_yixi', 'baizhan_echo', 'gold_lure']
+    },
+    {
+      id: 'baizhan',
+      name: '百斩',
+      tag: '高爆冒险',
+      desc: '百燃 · 引金 · 阔锋 · 裂甲',
+      priority: ['baizhan_echo', 'gold_lure', 'wide_mark', 'armor_breaker', 'yixi_extend', 'echo_yixi', 'fast_yudao', 'multi_yudao', 'rain_slow', 'lamp_mend']
+    }
+  ];
+
+  function getSchoolDef(id) {
+    return SCHOOLS.find(s => s.id === id) || SCHOOLS[0];
+  }
+
+  function renderSchoolPicker() {
+    schoolGridEl.innerHTML = SCHOOLS.map(s => {
+      const active = s.id === saveData.selectedSchool ? 'active' : '';
+      return `
+        <button type="button" class="school-btn ${active}" data-school="${s.id}">
+          <div class="s-top">
+            <span class="s-name">${s.name}</span>
+            <span class="s-tag">${s.tag}</span>
+          </div>
+          <div class="s-desc">${s.desc}</div>
+        </button>
+      `;
+    }).join('');
+
+    schoolGridEl.querySelectorAll('.school-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        const id = btn.dataset.school;
+        if (!VALID_SCHOOLS.includes(id)) return;
+        saveData.selectedSchool = id;
+        writeSave(saveData);
+        schoolGridEl.querySelectorAll('.school-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.school === id);
+        });
+      });
+    });
+  }
+
+  function pickRecommendedCardIndex(cards, schoolId) {
+    const school = getSchoolDef(schoolId);
+    let bestIdx = 0;
+    let bestRank = Infinity;
+    cards.forEach((def, idx) => {
+      const rank = school.priority.indexOf(def.id);
+      const score = rank >= 0 ? rank : 99;
+      if (score < bestRank) {
+        bestRank = score;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
   const STAGES = [
     { name: '凡刀', minCombo: 0,  widthRatio: 0.036, mult: 1.0, core: '#ffffff', edge: '#bfe6f2', glow: 'rgba(180,228,242,0.35)', trailLife: 0.17 },
     { name: '起势', minCombo: 10, widthRatio: 0.050, mult: 1.5, core: '#ffffff', edge: '#7de6ff', glow: 'rgba(110,225,255,0.45)', trailLife: 0.19 },
@@ -1654,7 +1917,6 @@
     boss:  '墨将 · 八血精英，连斩破敌'
   };
 
-  // 内联 SVG 符号库（零外部图标依赖）
   const ICONS = {
     multi:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L15 5M11 19L20 7"/><circle cx="15" cy="5" r="1.5" fill="currentColor"/><circle cx="20" cy="7" r="1.5" fill="currentColor"/></svg>',
     fast:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L4 14h7l-1 7 10-12h-7l0-6z"/></svg>',
@@ -1668,7 +1930,6 @@
     bai:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.2 2.2M16.8 16.8L19 19M19 5l-2.2 2.2M7.2 16.8L5 19"/></svg>'
   };
 
-  // 10 种有意义、有取舍、可叠成流派的灯符/刀意
   const UPGRADES = [
     {
       id: 'multi_yudao',
@@ -1785,7 +2046,6 @@
     }
   ];
 
-  // 高层无尽保底卡（仅在绝大多数强化叠满时出现）
   const FALLBACK_CARD = {
     id: 'quench_lamp',
     name: '灯火长明',
@@ -1859,7 +2119,6 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     lampX = W * 0.5;
-    // 略微上移灯台，给石阶最底部的 4 枚强化短标签留出绝对干净的空间
     lampY = H * 0.82;
     lampR = Math.max(20, W * 0.062);
 
@@ -1893,6 +2152,9 @@
   /* =========================================================
    * 6. 游戏核心状态与构筑属性计算器
    * ========================================================= */
+  const CARD_INTERVAL = 26.5;       // 约每 25–30 秒弹一次择符
+  const AUTO_PICK_DURATION = 2.8;   // 弹出后 2.8 秒不操作则自动选择
+
   let nextEnemyId = 1;
 
   const state = {
@@ -1909,6 +2171,9 @@
     stageIdx: 0,
     nextYixiThreshold: 30,
 
+    // 当前局流派
+    schoolId: saveData.selectedSchool,
+
     // 百斩状态
     baiZhanTriggered: false,
     baiZhanEarned: false,
@@ -1916,14 +2181,16 @@
     baiZhanFlash: 0,
 
     // 策略强化构筑
-    upgrades: {},       // id -> stack count
-    upgradeOrder: [],   // 最近选择/获取顺序
-    cardTimer: 17.5,    // 周期保底触发计时（约 15–20 秒）
-    pendingCardReason: null, // 'yixi' | 'timer' | null
+    upgrades: {},
+    upgradeOrder: [],
+    cardTimer: CARD_INTERVAL,
+    pendingCardReason: null,
     offeredCards: [],
-    cardSelectLock: 0,  // 防误触保护锁（秒）
+    recommendedCardIdx: 0,
+    autoPickTimer: 0,
+    cardSelectLock: 0,
 
-    // 护灯金盾（来自添油护灯 / 百斩重燃）
+    // 护灯金盾
     shieldCharges: 0,
     shieldRegenTimer: 0,
 
@@ -1967,18 +2234,16 @@
     floats: [],
     autoSlashes: [],
     yuDaoBlades: [],
-    bladeScars: [],     // 阔锋留痕：可二次割伤墨影的刀痕
-    lightningArcs: [],  // 残雷追魂：电弧链
+    bladeScars: [],
+    lightningArcs: [],
 
-    // 输入与御刀
+    // 输入与自动御刀（默认自动御刀开启）
     pointerId: null,
     lastPx: 0,
     lastPy: 0,
     holding: false,
-    holdTimer: 0,
-    holdAnchorX: 0,
-    holdAnchorY: 0,
-    yuDaoActive: false,
+    manualSlashing: false,
+    yuDaoActive: true,
     yuDaoCooldown: 0,
     yuDaoVolleyCount: 0,
     trail: [],
@@ -1987,7 +2252,6 @@
     strokeLastKillPos: null
   };
 
-  // --- 构筑数值派生工具函数 ---
   function getStack(id) {
     return state.upgrades[id] || 0;
   }
@@ -2030,12 +2294,7 @@
   function getYuDaoInterval() {
     const multiAdd = getStack('multi_yudao') * 0.07;
     const fastMult = Math.pow(0.68, getStack('fast_yudao'));
-    return Math.max(0.15, (0.52 + multiAdd) * fastMult);
-  }
-
-  function getYuDaoHoldDelay() {
-    const s = getStack('fast_yudao');
-    return [0.26, 0.18, 0.12, 0.08][Math.min(3, s)];
+    return Math.max(0.15, (0.50 + multiAdd) * fastMult);
   }
 
   function getShieldRegenInterval() {
@@ -2064,6 +2323,7 @@
 
   function resetGameState() {
     nextEnemyId = 1;
+    state.schoolId = saveData.selectedSchool || 'yudao';
     state.elapsed = 0;
     state.score = 0;
     state.displayScore = 0;
@@ -2082,9 +2342,11 @@
 
     state.upgrades = {};
     state.upgradeOrder = [];
-    state.cardTimer = 17.5;
+    state.cardTimer = CARD_INTERVAL;
     state.pendingCardReason = null;
     state.offeredCards = [];
+    state.recommendedCardIdx = 0;
+    state.autoPickTimer = 0;
     state.cardSelectLock = 0;
 
     state.shieldCharges = 0;
@@ -2131,11 +2393,9 @@
 
     state.pointerId = null;
     state.holding = false;
-    state.holdTimer = 0;
-    state.holdAnchorX = 0;
-    state.holdAnchorY = 0;
-    state.yuDaoActive = false;
-    state.yuDaoCooldown = 0;
+    state.manualSlashing = false;
+    state.yuDaoActive = true; // 自动御刀成为默认
+    state.yuDaoCooldown = 0.25;
     state.yuDaoVolleyCount = 0;
     state.trail.length = 0;
     state.strokeHitIds.clear();
@@ -2144,13 +2404,12 @@
 
     bannerToast.classList.remove('show');
     enemyTipEl.classList.remove('show');
-    hudYuDao.classList.remove('active');
     syncBuildHUD();
     updateHUD();
   }
 
   /* =========================================================
-   * 7. UI 同步（严格最多 4 条强化短标签 + 完整摘要卡）
+   * 7. UI 同步
    * ========================================================= */
   function syncSoundUI() {
     const label = saveData.soundOn ? '声音：开' : '声音：关';
@@ -2160,6 +2419,7 @@
 
   function syncTitleUI() {
     titleBest.textContent = saveData.bestScore.toLocaleString();
+    renderSchoolPicker();
     syncSoundUI();
   }
 
@@ -2183,7 +2443,6 @@
       return;
     }
 
-    // 严格遵守：HUD 最多显示 4 条短标签
     const maxVisible = ids.length > 4 ? 3 : 4;
     const shown = ids.slice(-maxVisible);
     const hiddenCount = ids.length - shown.length;
@@ -2200,7 +2459,10 @@
     buildHud.innerHTML = html;
   }
 
-  function renderSummaryBuilds(container) {
+  function renderSummaryBuilds(schoolEl, container) {
+    const school = getSchoolDef(state.schoolId);
+    schoolEl.textContent = `流派：${school.name}（${school.tag}）`;
+
     const ids = state.upgradeOrder.filter(id => id !== 'quench_lamp' && state.upgrades[id] > 0);
     if (ids.length === 0) {
       container.innerHTML = '';
@@ -2235,6 +2497,7 @@
 
   function updateHUD() {
     hudScore.textContent = Math.floor(state.score).toLocaleString();
+    hudSchoolName.textContent = getSchoolDef(state.schoolId).name;
     hudCardSec.textContent = state.yixiTimer > 0 ? '一息后' : `${Math.max(0, Math.ceil(state.cardTimer))}s`;
 
     const st = STAGES[state.stageIdx];
@@ -2255,7 +2518,14 @@
       comboHud.classList.remove('active');
     }
 
-    hudYuDao.classList.toggle('active', state.yuDaoActive);
+    if (state.manualSlashing) {
+      hudYuDao.textContent = '锋意+15%';
+      hudYuDao.classList.add('manual');
+    } else {
+      hudYuDao.textContent = '自动御刀中';
+      hudYuDao.classList.remove('manual');
+    }
+
     hudBaiZhan.classList.toggle('active', state.baiZhanEarned);
     comboHud.classList.toggle('yixi-mode', isYixi);
     yixiHud.classList.toggle('active', isYixi);
@@ -2267,11 +2537,10 @@
   }
 
   /* =========================================================
-   * 8. 「灯符 / 刀意」随机抽卡、弹窗展示与应用逻辑
+   * 8. 「灯符 / 刀意」流派自动择符（手动可改选）
    * ========================================================= */
   function rollThreeCards() {
     const avail = UPGRADES.filter(u => getStack(u.id) < u.max);
-    // 分组确保每次选择跨不同方向，强化取舍感
     const byCat = {
       yudao: avail.filter(u => u.cat === 'yudao'),
       daoyi: avail.filter(u => u.cat === 'daoyi'),
@@ -2281,7 +2550,6 @@
 
     const pickOne = (arr) => {
       if (!arr || arr.length === 0) return null;
-      // 濒危时轻微提高护灯出现权重
       const pool = [];
       for (const item of arr) {
         const weight = (item.id === 'lamp_mend' && state.lives <= 1) ? 3 : 1;
@@ -2293,7 +2561,6 @@
     const picked = [];
     const usedIds = new Set();
 
-    // 先从四大类中打乱选 3 类各抽一张
     const catKeys = ['yudao', 'daoyi', 'lamp', 'omen'];
     for (let i = catKeys.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2308,14 +2575,12 @@
       }
     }
 
-    // 若不足 3 张，从其余未满卡补齐
     const rest = avail.filter(u => !usedIds.has(u.id));
     while (picked.length < 3 && rest.length > 0) {
       const idx = Math.floor(Math.random() * rest.length);
       picked.push(rest.splice(idx, 1)[0]);
     }
 
-    // 全满保底
     while (picked.length < 3) {
       picked.push(FALLBACK_CARD);
     }
@@ -2323,27 +2588,39 @@
     return picked;
   }
 
-  function openCardSelect(reason) {
+  function updateAutoPickUI() {
+    if (state.mode !== 'card_select') return;
+    const def = state.offeredCards[state.recommendedCardIdx];
+    const ratio = Math.max(0, Math.min(1, state.autoPickTimer / AUTO_PICK_DURATION));
+    autoPickBarEl.style.transform = `scaleX(${ratio})`;
+    const secText = Math.max(0.1, state.autoPickTimer).toFixed(1);
+    cardAutoFootEl.innerHTML = `${secText}s 后将自动选择 <strong>${def ? def.name : '最优符'}</strong>`;
+  }
+
+  function openCardSelect() {
     if (state.mode !== 'playing' || state.lives <= 0) return;
 
-    // 结束当前手势防止恢复后 pointerId 残留卡死
     finishStroke();
 
     state.mode = 'card_select';
     state.pendingCardReason = null;
-    state.cardTimer = 18.0; // 重置周期计时，避免选完立刻再弹
-    state.cardSelectLock = 0.42; // 0.42 秒防误触保护
+    state.cardTimer = CARD_INTERVAL;
+    state.cardSelectLock = 0.25;
+    state.autoPickTimer = AUTO_PICK_DURATION;
     state.offeredCards = rollThreeCards();
+    state.recommendedCardIdx = pickRecommendedCardIndex(state.offeredCards, state.schoolId);
 
-    cardKickerEl.textContent = reason === 'yixi' ? '一息终 · 择势成流' : '夜深 · 择势成流';
-    cardSubEl.textContent = '战局已暂停 · 点选一枚强化本局（可按 1/2/3）';
+    const school = getSchoolDef(state.schoolId);
+    cardKickerEl.textContent = `${school.name} · 自动择符`;
+    cardSubEl.textContent = '战局已暂停 · 点卡或按 1/2/3 可手动改选';
 
     cardOptionsEl.innerHTML = '';
     state.offeredCards.forEach((def, idx) => {
       const curStk = getStack(def.id);
+      const isAuto = idx === state.recommendedCardIdx;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `rune-card cat-${def.cat} locked`;
+      btn.className = `rune-card cat-${def.cat} ${isAuto ? 'auto-pick' : ''} locked`;
       btn.dataset.index = String(idx);
       const stackText = def.id === 'quench_lamp'
         ? '<strong>即效</strong><span>清场</span>'
@@ -2357,89 +2634,87 @@
           <div class="rune-head">
             <span class="rune-name">${def.name}</span>
             <span class="rune-cat">${def.catLabel}</span>
+            ${isAuto ? `<span class="auto-pick-badge">将自动选</span>` : ''}
           </div>
           <div class="rune-desc">${def.desc(curStk)}</div>
           <div class="rune-trade">${def.trade(curStk)}</div>
         </div>
         <div class="rune-stack">${stackText}</div>
       `;
-      btn.addEventListener('click', () => selectCardByIndex(idx));
+      btn.addEventListener('click', () => selectCardByIndex(idx, false));
       cardOptionsEl.appendChild(btn);
     });
 
+    updateAutoPickUI();
     audio.playCardOpen();
     setActiveOverlay(screenCards);
     updateHUD();
   }
 
-  function applyCardUpgrade(def) {
+  function applyCardUpgrade(def, isAuto = false) {
+    const prefix = isAuto ? '自动择符 · ' : '';
     if (def.id === 'quench_lamp') {
       const st = STAGES[state.stageIdx];
       const bonus = Math.round(200 * st.mult);
       state.score += bonus;
       state.shieldCharges = Math.min(2, state.shieldCharges + 1);
       wipeNormalEnemies();
-      showBanner('灯火长明', `清场护灯 · +${bonus}`, 1.35);
+      showBanner(`${prefix}灯火长明`, `清场护灯 · +${bonus}`, 1.35);
       return;
     }
 
     const prev = getStack(def.id);
     state.upgrades[def.id] = prev + 1;
-    // 更新最近获得顺序以便 HUD 优先展示最新/关键强化
     const oldPos = state.upgradeOrder.indexOf(def.id);
     if (oldPos >= 0) state.upgradeOrder.splice(oldPos, 1);
     state.upgradeOrder.push(def.id);
 
-    // 即时可见反馈与特殊协同
     if (def.id === 'lamp_mend') {
       if (state.lives < 3) {
         state.lives++;
         addRing(lampX, lampY, lampR, lampR * 5, '#78e0b2', 0.5, 4.5);
-        showBanner('灯芯复燃', `护灯重聚间隔 ${getShieldRegenInterval()}s`, 1.35);
+        showBanner(`${prefix}灯芯复燃`, `护灯重聚间隔 ${getShieldRegenInterval()}s`, 1.35);
       } else {
         state.shieldCharges = Math.min(getMaxShieldCharges(), state.shieldCharges + 1);
         addRing(lampX, lampY, lampR, lampR * 4.5, '#ffd97d', 0.45, 4);
-        showBanner('金盾护灯', '抵御一次碰灯并保连斩', 1.35);
+        showBanner(`${prefix}金盾护灯`, '抵御一次碰灯并保连斩', 1.35);
       }
       state.shieldRegenTimer = getShieldRegenInterval();
     } else if (def.id === 'yixi_extend') {
-      // 门槛取舍公平加在下次阈值上
       state.nextYixiThreshold += 5;
-      showBanner('延息诀', `一息延长至 ${getYixiDuration().toFixed(1)}s`, 1.35);
+      showBanner(`${prefix}延息诀`, `一息延长至 ${getYixiDuration().toFixed(1)}s`, 1.35);
     } else if (def.id === 'gold_lure') {
-      // 立刻提前召出金影，马上尝到流派甜头
       state.goldTimer = Math.min(state.goldTimer, 2.2);
-      showBanner('引金招财', '金影即将横穿 · 划屏拦截', 1.35);
+      showBanner(`${prefix}引金招财`, '金影即将横穿 · 划屏拦截', 1.35);
     } else if (def.id === 'baizhan_echo') {
       const targetFirst = state.upgrades.baizhan_echo >= 2 ? 45 : 60;
       if (!state.baiZhanTriggered) {
-        // 如果当前连斩已经越过新门槛，下一刀立即炸出百斩！
         state.nextBaiZhanThreshold = state.combo >= targetFirst ? state.combo + 1 : targetFirst;
       } else {
         const repeatStep = state.upgrades.baizhan_echo >= 2 ? 40 : 50;
         state.nextBaiZhanThreshold = Math.min(state.nextBaiZhanThreshold, state.combo + repeatStep);
       }
-      showBanner('百斩重燃', `门槛 ${targetFirst} · 可重复震场`, 1.35);
+      showBanner(`${prefix}百斩重燃`, `门槛 ${targetFirst} · 可重复震场`, 1.35);
     } else if (def.id === 'rain_slow') {
       state.comboTimer = Math.min(getComboMaxTime(), state.comboTimer + 0.7);
       addRing(lampX, lampY, lampR, Math.max(W, H) * 0.75, '#7de6ff', 0.55, 3);
-      showBanner('寒雨滞墨', '全场减速 · 连斩更稳', 1.3);
+      showBanner(`${prefix}寒雨滞墨`, '全场减速 · 连斩更稳', 1.3);
     } else {
-      showBanner(def.name, `已叠 ${prev + 1} 层`, 1.25);
+      showBanner(`${prefix}${def.name}`, `已叠 ${prev + 1} 层`, 1.25);
     }
 
-    // 给予短暂呼吸缓冲保护，避免切回战场瞬间被贴脸偷袭
     state.lampShield = Math.max(state.lampShield, 0.55);
     syncBuildHUD();
   }
 
-  function selectCardByIndex(idx) {
-    if (state.mode !== 'card_select' || state.cardSelectLock > 0) return;
+  function selectCardByIndex(idx, isAuto = false) {
+    if (state.mode !== 'card_select') return;
+    if (!isAuto && state.cardSelectLock > 0) return;
     const def = state.offeredCards[idx];
     if (!def) return;
 
     audio.playCardPick();
-    applyCardUpgrade(def);
+    applyCardUpgrade(def, isAuto);
 
     state.offeredCards = [];
     state.mode = 'playing';
@@ -2525,7 +2800,7 @@
       life, maxLife: life,
       halfW: isMini ? 11 + wideStk * 3 : getCurrentBladeHalfWidth() * 0.72,
       color: state.yixiTimer > 0 ? '#ffd97d' : (isMini ? '#9de9ff' : STAGES[state.stageIdx].edge),
-      hitCd: {} // enemyId -> remaining cooldown
+      hitCd: {}
     });
   }
 
@@ -2681,7 +2956,6 @@
     state.score += bonus;
     state.hitstop = Math.max(state.hitstop, 0.045);
 
-    // 先推进下一次阈值，避免对墨将伤害触发重入
     if (echoStk > 0) {
       const step = echoStk >= 2 ? 40 : 50;
       state.nextBaiZhanThreshold = state.combo + step;
@@ -2689,7 +2963,6 @@
       if (echoStk >= 2) {
         state.shieldCharges = Math.min(2, state.shieldCharges + 1);
       }
-      // 震场：重伤墨将并击退近灯小墨
       const snap = [...state.enemies];
       for (const e of snap) {
         if (!state.enemies.includes(e)) continue;
@@ -2757,7 +3030,6 @@
     let best = null;
     let bestD = W * 0.44;
     for (const e of state.enemies) {
-      // 雷弧不劈金影，保护主动划金的乐趣
       if (e.type === 'gold' || e.warnTimer > 0.15) continue;
       const d = Math.hypot(e.x - ox, e.y - oy);
       if (d < bestD) {
@@ -2769,7 +3041,6 @@
 
     addLightningArc(ox, oy, best.x, best.y);
     audio.playLightning();
-    // allowChain = false 严格防止无限递归
     damageEnemy(best, 1, false, false, false);
   }
 
@@ -2795,7 +3066,6 @@
       return false;
     }
 
-    // 击杀成功
     const ex = enemy.x;
     const ey = enemy.y;
     const idx = state.enemies.indexOf(enemy);
@@ -2817,7 +3087,6 @@
     }
 
     const st = STAGES[state.stageIdx];
-    // 主动划屏享有 +15% 锋意赏分加成，突出「御刀省手，划屏更爽」
     const activeBonus = isPlayerStroke ? 1.15 : 1.0;
     const totalMult = st.mult * (state.yixiTimer > 0 ? 2 : 1) * activeBonus;
     const pts = Math.round(enemy.score * totalMult);
@@ -2855,25 +3124,21 @@
       addFloat(ex, ey - 6, `+${pts}`, state.yixiTimer > 0 ? '#ffd97d' : (isPlayerStroke ? '#fff9e6' : '#cfe8f2'), isPlayerStroke ? 18 : 15);
     }
 
-    // 散墨分裂
     if (enemy.type === 'split') {
       const offset = enemy.r * 0.85;
       spawnEnemy('mini', { x: ex - offset, y: ey });
       spawnEnemy('mini', { x: ex + offset, y: ey });
     }
 
-    // 残雷追魂链式溅射
     if (allowChain && !fromYixi) {
       tryChainLightning(ex, ey);
     }
 
-    // 触发「一息」
     if (!fromYixi && state.combo >= state.nextYixiThreshold) {
       state.nextYixiThreshold += getYixiStep();
       triggerYixi();
     }
 
-    // 触发「百斩」
     if ((!state.baiZhanTriggered || getStack('baizhan_echo') > 0) && state.combo >= state.nextBaiZhanThreshold) {
       triggerBaiZhan();
     }
@@ -2885,7 +3150,6 @@
     const idx = state.enemies.indexOf(enemy);
     if (idx >= 0) state.enemies.splice(idx, 1);
 
-    // 优先消耗护灯金盾（保灯芯、保连斩、反震清场）
     if (state.shieldCharges > 0) {
       state.shieldCharges--;
       state.shieldRegenTimer = getShieldRegenInterval();
@@ -2936,7 +3200,7 @@
   }
 
   /* =========================================================
-   * 12. 划屏检测、刀痕伤害与按住御刀手势
+   * 12. 划屏检测与刀痕（手动划屏可选，不强制按住）
    * ========================================================= */
   function distToSegment(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1;
@@ -2968,7 +3232,6 @@
       }
     }
 
-    // 若持有「阔锋留痕」，长划线段留下可二次割伤敌人的刀痕
     if (getStack('wide_mark') > 0 && Math.hypot(x2 - x1, y2 - y1) >= 14) {
       addBladeScar(x1, y1, x2, y2, false);
     }
@@ -2986,9 +3249,8 @@
     }
     state.pointerId = null;
     state.holding = false;
-    state.holdTimer = 0;
-    state.yuDaoActive = false;
-    state.yuDaoCooldown = 0;
+    state.manualSlashing = false;
+    state.yuDaoActive = true; // 抬手后无缝回到默认自动御刀
     state.strokeHitIds.clear();
     state.strokeKills = 0;
     state.strokeLastKillPos = null;
@@ -3014,11 +3276,7 @@
     state.lastPx = pt.x;
     state.lastPy = pt.y;
     state.holding = true;
-    state.holdTimer = 0;
-    state.holdAnchorX = pt.x;
-    state.holdAnchorY = pt.y;
-    state.yuDaoActive = false;
-    state.yuDaoCooldown = 0;
+    state.manualSlashing = false;
     state.strokeHitIds.clear();
     state.strokeKills = 0;
     state.strokeLastKillPos = null;
@@ -3031,25 +3289,10 @@
   canvas.addEventListener('pointermove', (e) => {
     if (state.mode !== 'playing' || e.pointerId !== state.pointerId) return;
     const pt = getCanvasCoords(e);
-    const anchorDist = Math.hypot(pt.x - state.holdAnchorX, pt.y - state.holdAnchorY);
-
-    if (anchorDist >= 22) {
-      if (state.yuDaoActive) {
-        state.yuDaoActive = false;
-        state.yuDaoCooldown = 0;
-      }
-      state.holdTimer = 0;
-      state.holdAnchorX = pt.x;
-      state.holdAnchorY = pt.y;
-    } else if (state.yuDaoActive) {
-      state.lastPx = pt.x;
-      state.lastPy = pt.y;
-      return;
-    }
-
     const dist = Math.hypot(pt.x - state.lastPx, pt.y - state.lastPy);
     if (dist < 2) return;
 
+    state.manualSlashing = true;
     processSlashSegment(state.lastPx, state.lastPy, pt.x, pt.y);
 
     const st = STAGES[state.stageIdx];
@@ -3207,7 +3450,6 @@
     state.elapsed += dt;
     audio.playBeat(state.stageIdx);
 
-    // 护灯金盾自动重聚
     if (getStack('lamp_mend') > 0 && state.shieldCharges < getMaxShieldCharges()) {
       state.shieldRegenTimer -= dt;
       if (state.shieldRegenTimer <= 0) {
@@ -3217,7 +3459,6 @@
       }
     }
 
-    // 连斩倒计时
     if (state.combo > 0) {
       state.comboTimer -= dt;
       if (state.comboTimer <= 0) {
@@ -3231,45 +3472,31 @@
       }
     }
 
-    // 一息倒计时（监测结束瞬间排队弹出强化三选一）
-    const wasInYixi = state.yixiTimer > 0;
-    if (wasInYixi) {
+    // 一息倒计时：不再在每次一息结束单独弹择符，避免频繁打断
+    if (state.yixiTimer > 0) {
       state.yixiTimer = Math.max(0, state.yixiTimer - dt);
       state.autoSlashTimer -= dt;
       if (state.autoSlashTimer <= 0) {
         state.autoSlashTimer = getYixiAutoInterval();
         fireAutoBlade();
       }
-      if (state.yixiTimer <= 0) {
-        state.pendingCardReason = 'yixi';
-      }
     } else {
-      // 非一息状态下推进周期择符倒计时（15–20 秒间隔）
+      // 仅在非一息时每约 25–30 秒弹一次择符
       state.cardTimer -= dt;
       if (state.cardTimer <= 0 && !state.pendingCardReason) {
         state.pendingCardReason = 'timer';
       }
     }
 
-    // 按住御刀：根据构筑同时斩多目标、提速、触发十字震波
-    if (state.holding) {
-      if (!state.yuDaoActive) {
-        state.holdTimer += dt;
-        if (state.holdTimer >= getYuDaoHoldDelay()) {
-          state.yuDaoActive = true;
-          state.yuDaoCooldown = 0;
-        }
-      }
-      if (state.yuDaoActive) {
-        state.yuDaoCooldown -= dt;
-        if (state.yuDaoCooldown <= 0) {
-          const fired = fireYuDaoVolley();
-          state.yuDaoCooldown = fired ? getYuDaoInterval() : 0.12;
-        }
+    // 默认自动御刀：无需按住屏幕，持续自动攻击墨影（不打金影）
+    if (state.yuDaoActive) {
+      state.yuDaoCooldown -= dt;
+      if (state.yuDaoCooldown <= 0) {
+        const fired = fireYuDaoVolley();
+        state.yuDaoCooldown = fired ? getYuDaoInterval() : 0.12;
       }
     }
 
-    // 灯护蒸发贴近普通墨影
     if (state.lampShield > 0) {
       state.lampShield = Math.max(0, state.lampShield - dt);
       for (let i = state.enemies.length - 1; i >= 0; i--) {
@@ -3286,7 +3513,6 @@
     updateBladeScars(dt);
     updateSpawners(dt);
 
-    // 敌人移动：叠乘「一息慢动」与「寒雨滞墨」与「引金微速代价」
     const yixiSlow = state.yixiTimer > 0 ? getYixiSlowScale() : 1.0;
     const rainSlow = getEnemySlowFactor();
     const goldPen = getGoldSpeedPenalty();
@@ -3340,9 +3566,8 @@
     updateVisualEffects(dt);
     updateHUD();
 
-    // 在本帧结算完毕后再打开强化选卡弹窗，确保无顿帧/死亡冲突
     if (state.pendingCardReason && state.mode === 'playing' && state.hitstop <= 0 && state.lives > 0) {
-      openCardSelect(state.pendingCardReason);
+      openCardSelect();
     }
   }
 
@@ -3381,7 +3606,6 @@
 
     const targets = [];
     if (getStack('fast_yudao') > 0) {
-      // 疾锋特性：所有危敌按贴灯距离混排截杀
       const all = [...normalList, ...bossList].sort(byLampDist);
       for (const e of all) {
         if (targets.length >= maxTargets) break;
@@ -3420,7 +3644,6 @@
         maxLife: isCrossPulse ? 0.28 : 0.21
       });
 
-      // 阔锋留痕联动：御刀命中也留一小道短刀痕
       if (getStack('wide_mark') > 0) {
         const ang = Math.atan2(ty - lampY, tx - lampX) + Math.PI * 0.5;
         addBladeScar(tx - Math.cos(ang) * 20, ty - Math.sin(ang) * 20, tx + Math.cos(ang) * 20, ty + Math.sin(ang) * 20, true);
@@ -3435,7 +3658,6 @@
       const dmg = isCrossPulse ? 2 : 1;
       damageEnemy(target, dmg, false, false, true);
 
-      // 十字震波溅射
       if (isCrossPulse) {
         addRing(tx, ty, 12, 68, '#ffd97d', 0.3, 3);
         const snap = [...state.enemies];
@@ -3474,7 +3696,6 @@
     const baiPenalty = getStack('baizhan_echo');
     const maxNormal = (state.elapsed >= 150 ? 32 : 28) + baiPenalty * 2;
 
-    // 墨潮调度
     if (!state.tideActive) {
       state.tideTimer -= dt;
       if (state.tideTimer <= 0) {
@@ -3515,7 +3736,6 @@
       }
     }
 
-    // 金影调度（引金招财明显提高现身频率）
     state.goldTimer -= dt;
     if (state.goldTimer <= 0) {
       spawnEnemy('gold');
@@ -3525,7 +3745,6 @@
       else state.goldTimer = 12 + Math.random() * 6;
     }
 
-    // 墨将调度
     state.bossTimer -= dt;
     if (state.bossTimer <= 0) {
       const hasBoss = state.enemies.some(e => e.type === 'boss');
@@ -3556,12 +3775,12 @@
     overKillsEl.textContent = state.kills;
     overBestEl.textContent = saveData.bestScore.toLocaleString();
     overNewRecordEl.classList.remove('show');
-    renderSummaryBuilds(overBuildsEl);
+    renderSummaryBuilds(overSchoolEl, overBuildsEl);
     setActiveOverlay(screenOver);
   }
 
   /* =========================================================
-   * 14. Canvas 2D 绘制（雨夜古寺 + 寒雨/护盾/刀痕/雷弧/阵环）
+   * 14. Canvas 2D 绘制
    * ========================================================= */
   function render() {
     ctx.save();
@@ -3622,7 +3841,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // 古寺飞檐剪影
     ctx.fillStyle = '#050b10';
     ctx.beginPath();
     ctx.moveTo(0, H * 0.12);
@@ -3632,7 +3850,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // 湿润石阶地面线与暖灯倒影
     const floorY = H * 0.846;
     ctx.fillStyle = '#070e14';
     ctx.fillRect(0, floorY, W, H - floorY);
@@ -3653,7 +3870,6 @@
       ctx.fillRect(0, floorY, W, H - floorY);
     }
 
-    // 斜雨丝（寒雨滞墨下染青并略微变亮）
     ctx.strokeStyle = rainStk > 0 ? `rgba(155, 228, 255, ${0.18 + Math.min(0.14, rainStk * 0.04)})` : 'rgba(175, 215, 230, 0.16)';
     ctx.lineWidth = rainStk > 0 ? 1.25 : 1;
     ctx.beginPath();
@@ -3663,7 +3879,6 @@
     }
     ctx.stroke();
 
-    // 一息速度线
     if (state.yixiTimer > 0) {
       ctx.strokeStyle = 'rgba(255, 217, 125, 0.14)';
       ctx.lineWidth = 1.5;
@@ -3696,7 +3911,6 @@
       ctx.fill();
     }
 
-    // 寒雨滞墨：石灯周围微弱寒气阵圈
     if (getStack('rain_slow') > 0 && alive) {
       ctx.save();
       ctx.strokeStyle = 'rgba(125, 224, 255, 0.18)';
@@ -3708,7 +3922,6 @@
       ctx.restore();
     }
 
-    // 添油护灯：常驻旋转金盾环（每层显示一道弧）
     if (state.shieldCharges > 0 && alive) {
       ctx.save();
       for (let i = 0; i < state.shieldCharges; i++) {
@@ -3723,7 +3936,6 @@
       ctx.restore();
     }
 
-    // 瞬时护灯清退罩
     if (state.lampShield > 0) {
       const a = Math.min(1, state.lampShield / 0.8);
       ctx.strokeStyle = `rgba(255, 200, 110, ${0.75 * a})`;
@@ -3733,7 +3945,6 @@
       ctx.stroke();
     }
 
-    // 石灯底座与灯身
     ctx.fillStyle = '#1b262e';
     ctx.beginPath();
     ctx.roundRect(lampX - 18, lampY + 12, 36, 12, 4);
@@ -3767,7 +3978,6 @@
       ctx.fill();
     }
 
-    // 3 盏灯芯状态（与底部 4 枚短标签错开，清晰可见）
     if (state.mode === 'playing' || state.mode === 'card_select' || state.mode === 'paused' || state.mode === 'dying') {
       for (let i = 0; i < 3; i++) {
         const ix = lampX + (i - 1) * 26;
@@ -3934,7 +4144,6 @@
   }
 
   function drawYuDaoVisuals() {
-    // 弧形御刀气刃（多目标时呈现优雅的双/三弦月弧阵势）
     for (const b of state.yuDaoBlades) {
       const a = b.life / b.maxLife;
       const mx = (b.x1 + b.x2) * 0.5;
@@ -3963,35 +4172,26 @@
       ctx.restore();
     }
 
-    // 指尖御刀阵环：依据所叠强化增加环绕剑印光珠，直观体现成长感
-    if (state.mode === 'playing' && state.holding && state.yuDaoActive) {
-      const pulse = 0.5 + 0.5 * Math.sin(state.time * 7);
-      const r = 19 + pulse * 5;
+    // 在石灯周围绘出轻量御刀阵环，直观呈现自动御刀中
+    if (state.mode === 'playing' && state.yuDaoActive && state.lives > 0) {
       const orbitCount = getYuDaoTargets();
-      const spinSpeed = 2.6 + getStack('fast_yudao') * 1.4;
-
+      const spinSpeed = 2.1 + getStack('fast_yudao') * 1.1;
+      const r = lampR * 1.65;
       ctx.save();
-      ctx.strokeStyle = `rgba(165, 232, 252, ${0.34 + pulse * 0.24})`;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(145, 228, 250, 0.22)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(state.lastPx, state.lastPy, r, 0, Math.PI * 2);
+      ctx.arc(lampX, lampY - 4, r, 0, Math.PI * 2);
       ctx.stroke();
-
       for (let i = 0; i < orbitCount; i++) {
         const a = state.time * spinSpeed + (i / orbitCount) * Math.PI * 2;
-        const bx = state.lastPx + Math.cos(a) * (r + 5);
-        const by = state.lastPy + Math.sin(a) * (r + 5);
+        const bx = lampX + Math.cos(a) * r;
+        const by = lampY - 4 + Math.sin(a) * r;
         ctx.fillStyle = getStack('echo_yixi') > 0 ? '#aef4ff' : '#e6f9ff';
         ctx.beginPath();
-        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      ctx.fillStyle = 'rgba(218, 244, 252, 0.82)';
-      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(orbitCount > 1 ? `御刀×${orbitCount}` : '御刀', state.lastPx, state.lastPy - r - 12);
       ctx.restore();
     }
   }
@@ -4164,13 +4364,16 @@
     if (state.mode === 'playing') {
       updatePlaying(dt);
     } else if (state.mode === 'card_select') {
-      // 选卡防误触倒计时（战局冻结，雨夜背景轻落）
       if (state.cardSelectLock > 0) {
         state.cardSelectLock = Math.max(0, state.cardSelectLock - dt);
         if (state.cardSelectLock <= 0) {
-          const btns = cardOptionsEl.querySelectorAll('.rune-card');
-          btns.forEach(b => b.classList.remove('locked'));
+          cardOptionsEl.querySelectorAll('.rune-card').forEach(b => b.classList.remove('locked'));
         }
+      }
+      state.autoPickTimer = Math.max(0, state.autoPickTimer - dt);
+      updateAutoPickUI();
+      if (state.autoPickTimer <= 0) {
+        selectCardByIndex(state.recommendedCardIdx, true);
       }
       if (state.bannerTimer > 0) {
         state.bannerTimer -= dt;
@@ -4216,7 +4419,7 @@
     if (state.mode !== 'playing') return;
     state.mode = 'paused';
     finishStroke();
-    renderSummaryBuilds(pauseBuildsEl);
+    renderSummaryBuilds(pauseSchoolEl, pauseBuildsEl);
     setActiveOverlay(screenPause);
   }
 
@@ -4273,6 +4476,7 @@
     resetGameState();
     state.mode = 'title';
     hudEl.classList.remove('visible');
+    syncTitleUI();
     setActiveOverlay(screenTitle);
   });
 
@@ -4281,15 +4485,15 @@
     resetGameState();
     state.mode = 'title';
     hudEl.classList.remove('visible');
+    syncTitleUI();
     setActiveOverlay(screenTitle);
   });
 
-  // 桌面键盘快捷：1/2/3 选卡，Space/P 暂停与继续
   window.addEventListener('keydown', (e) => {
     if (state.mode === 'card_select') {
-      if (e.key === '1') selectCardByIndex(0);
-      else if (e.key === '2') selectCardByIndex(1);
-      else if (e.key === '3') selectCardByIndex(2);
+      if (e.key === '1') selectCardByIndex(0, false);
+      else if (e.key === '2') selectCardByIndex(1, false);
+      else if (e.key === '3') selectCardByIndex(2, false);
     } else if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
       if (state.mode === 'playing') {
         e.preventDefault();
@@ -4309,7 +4513,6 @@
   });
   window.addEventListener('resize', resizeCanvas);
 
-  // 初始化启动
   window.onload = () => {
     resizeCanvas();
     initEnvironment();
