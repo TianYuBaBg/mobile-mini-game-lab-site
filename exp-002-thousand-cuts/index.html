@@ -215,6 +215,21 @@
   .yudao-badge.active {
     display: inline-block;
   }
+  .baizhan-badge {
+    display: none;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255, 221, 150, 0.16);
+    color: #ffe6a8;
+    border: 1px solid rgba(255, 214, 130, 0.45);
+    margin-left: 2px;
+    box-shadow: 0 0 10px rgba(255, 196, 96, 0.22);
+  }
+  .baizhan-badge.active {
+    display: inline-block;
+  }
   .combo-bar-bg {
     width: 116px;
     height: 4px;
@@ -647,6 +662,7 @@
         <div class="combo-stage-row">
           <span class="stage-badge" id="hud-stage">凡刀</span>
           <span class="mult-badge" id="hud-mult">×1.0</span>
+          <span class="baizhan-badge" id="hud-baizhan">百斩</span>
         </div>
         <div class="combo-bar-bg">
           <div class="combo-bar-fill" id="hud-combo-bar"></div>
@@ -733,6 +749,7 @@
         <div class="rules-box">
           <p><strong>单指划屏</strong>即可挥刀，一刀可斩多影。按住不动也能御刀；轻轻划动出刀更强。连斩不断则刀势渐强：凡刀 → 起势 → 锋芒 → 无我。</p>
           <p><strong>一息爆发</strong>：连斩每满 30 自动触发，清扫全场并进入 6.5 秒慢动作、加宽刀光、双倍得分与自动追斩。</p>
+          <p><strong>百斩 · 长夜生辉</strong>：一局内连斩首次达到 100 时触发一次，额外获得 100 × 当前刀势倍率的分数，并伴随金色光环、星火与「百斩」徽标。</p>
           <p><strong>六种墨影</strong>：小墨、疾影、厚甲（需两刀）、散墨（斩后分裂）、金影（横穿加分）、墨将（高血精英）。</p>
         </div>
         <button class="btn" id="btn-codex-close">返回</button>
@@ -1105,6 +1122,41 @@
       osc2.stop(now + 0.46);
     }
 
+    playBaiZhan() {
+      if (!this._canPlay()) return;
+      const now = this.ctx.currentTime;
+      this._trackVoice(0.9);
+
+      // 清亮的上行铃音（E5 → G5 → A5 → C6）作为百斩的记忆点
+      [659.25, 783.99, 880.0, 1046.5].forEach((f, i) => {
+        const t = now + i * 0.065;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.52);
+      });
+
+      // 一记低鼓
+      const drum = this.ctx.createOscillator();
+      drum.type = 'sine';
+      drum.frequency.setValueAtTime(92, now);
+      drum.frequency.exponentialRampToValueAtTime(44, now + 0.24);
+      const dg = this.ctx.createGain();
+      dg.gain.setValueAtTime(0.2, now);
+      dg.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      drum.connect(dg);
+      dg.connect(this.master);
+      drum.start(now);
+      drum.stop(now + 0.32);
+    }
+
     playLampHit(isGameOver = false) {
       if (!this._canPlay()) return;
       const now = this.ctx.currentTime;
@@ -1165,6 +1217,7 @@
   const comboNumWrap = document.getElementById('combo-num-wrap');
   const hudCombo = document.getElementById('hud-combo');
   const hudYuDao = document.getElementById('hud-yudao');
+  const hudBaiZhan = document.getElementById('hud-baizhan');
   const hudStage = document.getElementById('hud-stage');
   const hudMult = document.getElementById('hud-mult');
   const hudComboBar = document.getElementById('hud-combo-bar');
@@ -1338,6 +1391,9 @@
     comboMaxTime: 1.8,
     stageIdx: 0,
     nextYixiThreshold: 30,
+    baiZhanTriggered: false,
+    baiZhanEarned: false,
+    baiZhanFlash: 0,
 
     // 一息爆发
     yixiTimer: 0,
@@ -1408,6 +1464,9 @@
     state.comboTimer = 0;
     state.stageIdx = 0;
     state.nextYixiThreshold = 30;
+    state.baiZhanTriggered = false;
+    state.baiZhanEarned = false;
+    state.baiZhanFlash = 0;
 
     state.yixiTimer = 0;
     state.autoSlashTimer = 0;
@@ -1504,6 +1563,7 @@
     }
 
     hudYuDao.classList.toggle('active', state.yuDaoActive);
+    hudBaiZhan.classList.toggle('active', state.baiZhanEarned);
     comboHud.classList.toggle('yixi-mode', isYixi);
     yixiHud.classList.toggle('active', isYixi);
     yixiBottomLine.classList.toggle('active', isYixi);
@@ -1688,6 +1748,39 @@
   /* =========================================================
    * 9. 伤害、击杀、连斩与「一息」爆发
    * ========================================================= */
+  function triggerBaiZhan() {
+    const st = STAGES[state.stageIdx];
+    const mult = st.mult * (state.yixiTimer > 0 ? 2 : 1);
+    const bonus = Math.round(100 * mult);
+
+    state.baiZhanTriggered = true;
+    state.baiZhanEarned = true;
+    state.baiZhanFlash = 0.42;
+    state.score += bonus;
+    state.hitstop = Math.max(state.hitstop, 0.045);
+    triggerShake(6.5, 0.22);
+    audio.playBaiZhan();
+    showBanner('百斩 · 长夜生辉', `连斩过百 · 额外 +${bonus} 分`, 1.7);
+    addRing(lampX, lampY, lampR, Math.max(W, H) * 0.86, '#fff1bb', 0.65, 7);
+    addRing(lampX, lampY, lampR * 1.2, Math.max(W, H) * 0.58, '#ffd36a', 0.5, 3);
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + Math.random() * 0.35;
+      const sp = 90 + Math.random() * 200;
+      addParticle(
+        lampX + Math.cos(a) * lampR * 0.6,
+        lampY - 8 + Math.sin(a) * lampR * 0.6,
+        Math.cos(a) * sp,
+        Math.sin(a) * sp - 34,
+        2 + Math.random() * 2.8,
+        i % 3 === 0 ? '#fff6d8' : '#ffd36a',
+        0.55 + Math.random() * 0.35,
+        70
+      );
+    }
+    addFloat(lampX, lampY - 76, `百斩 +${bonus}`, '#ffe8a6', 22);
+    updateHUD();
+  }
+
   function triggerYixi() {
     state.yixiTimer = state.yixiDuration;
     state.autoSlashTimer = 0.35;
@@ -1796,6 +1889,11 @@
     if (!fromYixi && state.combo >= state.nextYixiThreshold) {
       state.nextYixiThreshold += 30;
       triggerYixi();
+    }
+
+    // 检查「百斩 · 长夜生辉」：一局内连斩首次达到 100
+    if (!state.baiZhanTriggered && state.combo >= 100) {
+      triggerBaiZhan();
     }
 
     return true;
@@ -2006,6 +2104,7 @@
     if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
     if (state.whiteFlash > 0) state.whiteFlash = Math.max(0, state.whiteFlash - dt);
     if (state.redFlash > 0) state.redFlash = Math.max(0, state.redFlash - dt);
+    if (state.baiZhanFlash > 0) state.baiZhanFlash = Math.max(0, state.baiZhanFlash - dt);
     if (state.comboBounce > 0) {
       state.comboBounce = Math.max(0, state.comboBounce - dt * 6);
       const s = 1 + state.comboBounce * 0.28;
@@ -2374,6 +2473,7 @@
     drawYuDaoVisuals();
     drawBladeTrail();
     drawRingsAndParticles();
+    drawBaiZhanSlash();
     drawFloats();
     drawScreenOverlays();
 
@@ -2807,6 +2907,37 @@
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  function drawBaiZhanSlash() {
+    if (state.baiZhanFlash <= 0) return;
+    const p = 1 - state.baiZhanFlash / 0.42;
+    const a = Math.max(0, 1 - p);
+    const half = W * 0.72;
+
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.43);
+    ctx.rotate(-0.055);
+    const grad = ctx.createLinearGradient(-half, 0, half, 0);
+    grad.addColorStop(0, 'rgba(255,245,215,0)');
+    grad.addColorStop(0.25, `rgba(255,238,196,${0.22 * a})`);
+    grad.addColorStop(0.5, `rgba(255,252,240,${0.7 * a})`);
+    grad.addColorStop(0.75, `rgba(255,238,196,${0.22 * a})`);
+    grad.addColorStop(1, 'rgba(255,245,215,0)');
+    ctx.strokeStyle = grad;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1 + 7 * a;
+    ctx.beginPath();
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(half, 0);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255,252,240,${0.92 * a})`;
+    ctx.lineWidth = 0.8 + 1.8 * a;
+    ctx.beginPath();
+    ctx.moveTo(-half * (0.2 + p * 0.8), 0);
+    ctx.lineTo(half * (0.2 + p * 0.8), 0);
+    ctx.stroke();
+    ctx.restore();
   }
 
   /* =========================================================
